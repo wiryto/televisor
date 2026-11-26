@@ -1,0 +1,35 @@
+DATA_BLOCK "DB_Proceso"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+NON_RETAIN
+//  Secador de solidos - datos de proceso
+//  Importar en TIA Portal: Fuentes externas > Agregar nuevo archivo externo
+//  > clic derecho sobre el archivo > Generar bloques a partir de la fuente.
+   VAR
+      Porcentaje_Aire : Int := 75;   // Consigna del operador, 0..100 %
+      Porcentaje_Combustible : Int := 25;   // Calculado: 100 - Porcentaje_Aire (SUB)
+      Suma_Porcentajes : Int := 100;   // Calculado: Aire + Combustible (ADD), debe ser 100
+      Tiempo_Base : Time := T#100S;   // Tiempo que representa el 100 % (1 ms .. 5 h)
+      Tiempo_Aire : Time := T#75S;   // Calculado: Tiempo_Base * %Aire / 100
+      Tiempo_Combustible : Time := T#25S;   // Calculado: Tiempo_Base * %Combustible / 100
+      Tiempo_Aire_Ciclo : Time := T#0S;   // Copia congelada al iniciar el ciclo (PT de TON_Aire)
+      Tiempo_Combustible_Ciclo : Time := T#0S;   // Copia congelada al iniciar el ciclo (PT de TON_Combustible)
+      Tiempo_Transcurrido_Aire : Time := T#0S;   // ET de TON_Aire
+      Tiempo_Transcurrido_Combustible : Time := T#0S;   // ET de TON_Combustible
+      Piezas_Procesadas : DInt := 0;   // CV de CTU_Piezas
+      Meta_Piezas : DInt := 100;   // PV de CTU_Piezas (solo indicativa, no detiene)
+      Simular_Con_Reloj : Bool := FALSE;   // TRUE = el Clock Memory de 1 Hz simula el sensor
+      Aux : Struct   // Variables intermedias de calculo (DInt = milisegundos)
+         Tiempo_Base_ms : DInt := 100000;
+         Producto_Aire : DInt := 0;
+         Producto_Combustible : DInt := 0;
+         Tiempo_Aire_ms : DInt := 75000;
+         Tiempo_Combustible_ms : DInt := 25000;
+      END_STRUCT;
+   END_VAR
+
+
+BEGIN
+
+END_DATA_BLOCK
+
