@@ -15,15 +15,20 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 CAP = os.path.join(BASE, "capturas")
 SALIDA = os.path.join(BASE, "Laboratorio6.pdf")
 
-AZUL = colors.HexColor("#1f3a68")
-titulo = ParagraphStyle("t", fontName="Helvetica-Bold", fontSize=30, leading=36,
-                        alignment=TA_CENTER, textColor=AZUL)
-fecha = ParagraphStyle("f", fontName="Helvetica", fontSize=15, leading=20,
-                       alignment=TA_CENTER, textColor=colors.HexColor("#444444"))
-h1 = ParagraphStyle("h1", fontName="Helvetica-Bold", fontSize=17, leading=22,
-                    textColor=AZUL, spaceBefore=4, spaceAfter=8)
-linea = ParagraphStyle("l", fontName="Helvetica", fontSize=10.5, leading=14.5,
-                       textColor=colors.HexColor("#222222"))
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+
+F = "/usr/share/fonts/truetype"
+pdfmetrics.registerFont(TTFont("Serif", f"{F}/liberation/LiberationSerif-Regular.ttf"))
+pdfmetrics.registerFont(TTFont("Serif-Bold", f"{F}/liberation/LiberationSerif-Bold.ttf"))
+pdfmetrics.registerFont(TTFont("Carlito", f"{F}/crosextra/Carlito-Regular.ttf"))
+pdfmetrics.registerFont(TTFont("Carlito-Bold", f"{F}/crosextra/Carlito-Bold.ttf"))
+pdfmetrics.registerFontFamily("Carlito", normal="Carlito", bold="Carlito-Bold")
+pdfmetrics.registerFontFamily("Serif", normal="Serif", bold="Serif-Bold")
+
+portada = ParagraphStyle("p", fontName="Serif", fontSize=12, leading=14.5, alignment=TA_CENTER)
+h1 = ParagraphStyle("h1", fontName="Carlito-Bold", fontSize=16, leading=20, spaceAfter=10)
+linea = ParagraphStyle("l", fontName="Carlito", fontSize=11.5, leading=15)
 
 ANCHO = 7.0 * inch
 
@@ -46,11 +51,6 @@ def figura(ruta, lineas, alto_max=3.5 * inch):
 
 EJERCICIOS = [
     ("Ejercicio 1: Detector de la secuencia 1011", "ejercicio1", [
-        ("diagramas/diagrama_ej1.png", [
-            "<b>Diagrama de estados:</b> FSM tipo Moore que detecta la secuencia 1011 con solapamiento.",
-            "btn1 representa un bit 1 y btn0 un bit 0; cada estado guarda cuánto de la secuencia se lleva.",
-            "Solo en el estado 100 se enciende el LED: assign led = (state == 3'b100).",
-        ]),
         ("estado0_000_inicio.png", [
             "<b>Estado 000 (inicio):</b> después del reset todavía no se ha recibido ningún bit.",
             "Los botones btn0 y btn1 están apagados y el registro state muestra 000.",
@@ -78,11 +78,6 @@ EJERCICIOS = [
         ]),
     ]),
     ("Ejercicio 2: Semáforo", "ejercicio2", [
-        ("diagramas/diagrama_ej2.png", [
-            "<b>Diagrama de estados:</b> semáforo con VERDE (000), AMARILLO (001) y ROJO (010).",
-            "Un contador cuenta los ciclos y cambia de estado al llegar a T_VERDE, T_AMARILLO o T_ROJO.",
-            "El botón peatonal en VERDE pasa directo a AMARILLO; las salidas solo dependen del estado.",
-        ]),
         ("fase1_verde_000.png", [
             "<b>Estado 000 (VERDE):</b> led_verde encendido y los otros dos LEDs apagados.",
             "El contador avanza en cada flanco de clk hasta llegar a T_VERDE = 5 segundos.",
@@ -110,11 +105,6 @@ EJERCICIOS = [
         ]),
     ]),
     ("Ejercicio 3: Cerradura electrónica", "ejercicio3", [
-        ("diagramas/diagrama_ej3.png", [
-            "<b>Diagrama de estados:</b> cerradura con INICIO, DIGITO1, DIGITO2, ABIERTO y ERROR.",
-            "El código es 3, 5, 9 (parámetros D1, D2 y D3) y cada dígito se confirma con btn.",
-            "Un dígito incorrecto lleva a ERROR; desde ABIERTO o ERROR, btn regresa a INICIO.",
-        ]),
         ("fase1_inicio_000.png", [
             "<b>Estado 000 (INICIO):</b> la cerradura espera el primer dígito.",
             "Los switches sw están en 0000 y los dos LEDs están apagados.",
@@ -152,11 +142,6 @@ EJERCICIOS = [
         ]),
     ]),
     ("Ejercicio 4: Máquina expendedora (Mealy)", "ejercicio4", [
-        ("diagramas/diagrama_ej4.png", [
-            "<b>Diagrama de estados:</b> FSM tipo Mealy donde cada estado es el monto acumulado: 0, 1 o 2.",
-            "m1 y m2 son las monedas de 1 y 2 (btn1 y btn2); P = producto y C = cambio.",
-            "Las salidas dependen del estado y de la moneda que entra; si se presionan ambos, se ignora.",
-        ]),
         ("fase1_monto0_000.png", [
             "<b>Estado 000 (monto 0):</b> no se ha ingresado ninguna moneda.",
             "led_producto y led_cambio están apagados.",
@@ -207,9 +192,25 @@ def pie(canvas, doc):
 doc = SimpleDocTemplate(SALIDA, pagesize=letter, leftMargin=0.75 * inch, rightMargin=0.75 * inch,
                         topMargin=0.7 * inch, bottomMargin=0.8 * inch,
                         title="Laboratorio 6", author="")
-story = [Spacer(1, 2.6 * inch), Paragraph("Laboratorio 6", titulo), Spacer(1, 14),
-         HRFlowable(width="40%", color=AZUL, thickness=1.5, hAlign="CENTER"), Spacer(1, 14),
-         Paragraph("27/11/2026", fecha), PageBreak()]
+LOGO = os.path.join(CAP, "portada", "logo_unitec.png")
+lw, lh = PILImage.open(LOGO).size
+logo = Image(LOGO, width=4.9 * inch, height=4.9 * inch * lh / lw)
+logo.hAlign = "CENTER"
+
+
+def p(t):
+    return Paragraph(t, portada)
+
+
+story = [Spacer(1, 0.25 * inch), logo, Spacer(1, 0.45 * inch),
+         p("<b>UNIVERSIDAD TECNOLÓGICA CENTROAMERICANA</b>"), Spacer(1, 18),
+         p("<b>Lab Máquinas de Estados</b>"), Spacer(1, 18),
+         p("<b>Sección:</b> 11:15 AM"), Spacer(1, 18),
+         p("<b>Docente:</b> André Colindres"), Spacer(1, 18),
+         p("<b>Actividad:</b> Laboratorio 6"), Spacer(1, 18),
+         p("<b>Estudiantes:</b> René Chávez Oliva 22341253<br/>Edwin Guillen 22311290"), Spacer(1, 18),
+         p("<b>UNITEC SPS</b>"), Spacer(1, 18),
+         p("<b>27 de noviembre de 2026</b>"), PageBreak()]
 
 for i, (tit, carpeta, figs) in enumerate(EJERCICIOS):
     if i > 0:
@@ -219,5 +220,5 @@ for i, (tit, carpeta, figs) in enumerate(EJERCICIOS):
         ruta = os.path.join(CAP, nombre) if nombre.startswith("diagramas/") else os.path.join(CAP, carpeta, nombre)
         story.append(figura(ruta, lineas))
 
-doc.build(story, onLaterPages=pie)
+doc.build(story)
 print("PDF:", SALIDA)
