@@ -61,7 +61,7 @@ always@(posedge clk)
                 begin
                 if(btn1)
                     begin
-                    state <= 3'b100;
+                    state <= 3'b001;
                     end
                 else if(btn0)
                     begin
@@ -73,22 +73,6 @@ always@(posedge clk)
                     end
                 end
 
-            3'b100:
-                begin
-                if(btn1)
-                    begin
-                    state <= 3'b001;
-                    end
-                else if(btn0)
-                    begin
-                    state <= 3'b010;
-                    end
-                else
-                    begin
-                    state <= 3'b100;
-                    end
-                end
-
             default:
                 begin
                 state <= 3'b000;
@@ -97,15 +81,18 @@ always@(posedge clk)
         end
     end
 
-always@(posedge clk)
+always@(*)
     begin
-    if(rst)
+    if(state == 3'b011)
         begin
-        led <= 0;
-        end
-    else if(state == 3'b100)
-        begin
-        led <= 1;
+        if(btn1)
+            begin
+            led <= 1;
+            end
+        else
+            begin
+            led <= 0;
+            end
         end
     else
         begin
