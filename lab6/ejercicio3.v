@@ -8,14 +8,12 @@ module ejercicio3(
     output reg [2:0] state
 );
 
-// codigo de la cerradura (3 digitos de 4 bits)
 parameter D1 = 4'd3;
 parameter D2 = 4'd5;
 parameter D3 = 4'd9;
 
 reg btn_ant;
 
-// deteccion de flanco: cada click en el boton cuenta una sola vez
 wire pulso = btn & ~btn_ant;
 
 initial begin
@@ -37,7 +35,6 @@ always@(posedge clk)
     else
         begin
         case(state)
-            // INICIO
             3'b000:
                 begin
                 if(pulso)
@@ -57,7 +54,6 @@ always@(posedge clk)
                     end
                 end
 
-            // DIGITO1 (primer digito correcto)
             3'b001:
                 begin
                 if(pulso)
@@ -77,7 +73,6 @@ always@(posedge clk)
                     end
                 end
 
-            // DIGITO2 (segundo digito correcto)
             3'b010:
                 begin
                 if(pulso)
@@ -97,7 +92,6 @@ always@(posedge clk)
                     end
                 end
 
-            // ABIERTO
             3'b011:
                 begin
                 if(pulso)
@@ -110,7 +104,6 @@ always@(posedge clk)
                     end
                 end
 
-            // ERROR
             3'b100:
                 begin
                 if(pulso)

@@ -8,14 +8,10 @@ module ejercicio2(
     output reg [2:0] state
 );
 
-// tiempos de cada estado (en segundos)
 parameter T_VERDE    = 5;
 parameter T_AMARILLO = 2;
 parameter T_ROJO     = 5;
 
-// ciclos de reloj que dura 1 segundo
-// simulador: 1 (cada ciclo de clk = 1 segundo)
-// FPGA de 100 MHz: 100000000
 parameter CICLOS_SEG = 1;
 
 reg [31:0] contador;
@@ -35,7 +31,6 @@ always@(posedge clk)
     else
         begin
         case(state)
-            // VERDE
             3'b000:
                 begin
                 if(btn)
@@ -55,7 +50,6 @@ always@(posedge clk)
                     end
                 end
 
-            // AMARILLO
             3'b001:
                 begin
                 if(contador == T_AMARILLO*CICLOS_SEG - 1)
@@ -70,7 +64,6 @@ always@(posedge clk)
                     end
                 end
 
-            // ROJO
             3'b010:
                 begin
                 if(contador == T_ROJO*CICLOS_SEG - 1)
