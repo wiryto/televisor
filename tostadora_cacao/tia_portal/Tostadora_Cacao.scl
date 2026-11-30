@@ -1,0 +1,149 @@
+FUNCTION_BLOCK "FB_Tostadora"
+TITLE = Tostadora de cacao por lotes
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+//Automatizacion del tostado de cacao - Laboratorio PLC UNITEC (S7-1200, TIA Portal V16).
+//Proceso: Cargar_Serie carga 3 lotes (CTD) -> Marcha -> Precalentamiento 5 s (TON)
+//-> Tueste: 15 s de calor acumulado (TONR) + 4 vueltas (CTU); la pausa apaga el calor,
+//conserva el tiempo e ignora vueltas -> Enfriamiento 8 s (TOF): ventilador + agitador
+//-> Fin de lote (descuenta 1 lote) -> Rearme. Al tercer lote: Fin de serie.
+//Paro o tapa abierta en etapa activa: apagado inmediato, alarma, lote pendiente.
+//Observacion 1 del video: mm:ss - ...
+//Observacion 2 del video: mm:ss - ...
+//Requiere la tabla de variables Tostadora_Tags.xlsx importada ANTES de generar el bloque.
+   VAR
+      RT_Marcha : R_TRIG;   // Flanco de Marcha
+      RT_Carga : R_TRIG;   // Flanco de Cargar_Serie
+      RT_Rearme : R_TRIG;   // Flanco de Rearme
+      RT_Vuelta : R_TRIG;   // Flanco del sensor de vueltas (antes de permisos)
+      TON_Precal : TON_TIME;   // Precalentamiento 5 s
+      TONR_Tueste : TONR_TIME;   // Calor acumulado de tueste 15 s
+      CTU_Vueltas : CTU_INT;   // 4 vueltas validas
+      TOF_Enfriamiento : TOF_TIME;   // Enfriamiento 8 s
+      CTD_Lotes : CTD_INT;   // 3 lotes por serie
+   END_VAR
+
+
+BEGIN
+	REGION 01 Flancos de los pulsadores
+	    #RT_Marcha(CLK := "Marcha");
+	    #RT_Carga(CLK := "Cargar_Serie");
+	    #RT_Rearme(CLK := "Rearme");
+	    #RT_Vuelta(CLK := "Pulso_Vuelta");
+	    "P_start" := #RT_Marcha.Q;
+	    "p_load" := #RT_Carga.Q;
+	    "p_rear" := #RT_Rearme.Q;
+	    "p_turn" := #RT_Vuelta.Q;
+	END_REGION
+
+	REGION 02 Abortar lote: paro o tapa abierta en etapa activa
+	    IF ("Etapa_Precal" OR "Etapa_Tueste" OR "Etapa_Enfriamiento")
+	        AND (NOT "Paro_OK" OR NOT "Tapa_Cerrada") THEN
+	        "Etapa_Precal" := FALSE;
+	        "Etapa_Tueste" := FALSE;
+	        "Etapa_Enfriamiento" := FALSE;
+	        "Alarma_Mem" := TRUE;
+	    END_IF;
+	END_REGION
+
+	REGION 03 Rearme (solo con fin de lote o alarma)
+	    "Pulso_Rearme" := "p_rear" AND "Paro_OK" AND "Tapa_Cerrada"
+	                      AND ("Lote_Terminado" OR "Alarma_Mem");
+	    IF "Pulso_Rearme" THEN
+	        "Lote_Terminado" := FALSE;
+	        "Alarma_Mem" := FALSE;
+	    END_IF;
+	END_REGION
+
+	REGION 04 Espera
+	    "Espera" := NOT ("Etapa_Precal" OR "Etapa_Tueste" OR "Etapa_Enfriamiento"
+	                     OR "Lote_Terminado" OR "Alarma_Mem");
+	END_REGION
+
+	REGION 05 Carga de la serie
+	    "Pulso_Carga" := "p_load" AND "Espera" AND "Paro_OK";
+	    IF "Pulso_Carga" THEN
+	        "Serie_Cargada" := TRUE;
+	    END_IF;
+	END_REGION
+
+	REGION 06 Arranque por flanco de Marcha
+	    "Pulso_Marcha" := "P_start" AND "Espera" AND "Serie_Cargada"
+	                      AND NOT #CTD_Lotes.Q AND "Tapa_Cerrada" AND "Paro_OK"
+	                      AND NOT "Pausa";
+	    IF "Pulso_Marcha" THEN
+	        "Etapa_Precal" := TRUE;
+	    END_IF;
+	END_REGION
+
+	REGION 07 Limpieza del lote (TONR y contador de vueltas)
+	    "Reset_Lote" := "Pulso_Marcha" OR "Pulso_Rearme";
+	END_REGION
+
+	REGION 08 TON precalentamiento 5 s
+	    #TON_Precal(IN := "Etapa_Precal", PT := T#5S);
+	END_REGION
+
+	REGION 09 Precalentamiento -> Tueste
+	    IF "Etapa_Precal" AND #TON_Precal.Q THEN
+	        "Etapa_Precal" := FALSE;
+	        "Etapa_Tueste" := TRUE;
+	    END_IF;
+	END_REGION
+
+	REGION 10 Calor habilitado (tueste sin pausa)
+	    "Calor_Hab" := "Etapa_Tueste" AND NOT "Pausa";
+	END_REGION
+
+	REGION 11 TONR tueste 15 s acumulados
+	    #TONR_Tueste(IN := "Calor_Hab", R := "Reset_Lote", PT := T#15S);
+	END_REGION
+
+	REGION 12 CTU vueltas (flanco antes de permisos)
+	    #CTU_Vueltas(CU := "p_turn" AND "Etapa_Tueste" AND NOT "Pausa",
+	                 R := "Reset_Lote",
+	                 PV := 4,
+	                 CV => "VUELTAS");
+	END_REGION
+
+	REGION 13 Tueste -> Enfriamiento (ambas metas y sin pausa)
+	    IF "Etapa_Tueste" AND #TONR_Tueste.Q AND #CTU_Vueltas.Q AND NOT "Pausa" THEN
+	        "Etapa_Tueste" := FALSE;
+	        "Etapa_Enfriamiento" := TRUE;
+	    END_IF;
+	END_REGION
+
+	REGION 14 TOF enfriamiento 8 s (preparado durante el tueste)
+	    #TOF_Enfriamiento(IN := "Etapa_Tueste", PT := T#8S);
+	END_REGION
+
+	REGION 15 Pulso de fin de enfriamiento
+	    "Pulso_Fin_Enfr" := "Etapa_Enfriamiento" AND NOT #TOF_Enfriamiento.Q;
+	END_REGION
+
+	REGION 16 Fin de lote
+	    IF "Pulso_Fin_Enfr" THEN
+	        "Etapa_Enfriamiento" := FALSE;
+	        "Lote_Terminado" := TRUE;
+	    END_IF;
+	END_REGION
+
+	REGION 17 CTD lotes (3 por serie, descuenta solo al terminar el enfriamiento)
+	    #CTD_Lotes(CD := "Pulso_Fin_Enfr",
+	               LD := "Pulso_Carga",
+	               PV := 3,
+	               CV => "LOTES");
+	END_REGION
+
+	REGION 18 Salidas
+	    "Agitador" := "Etapa_Precal" OR "Etapa_Tueste"
+	                  OR ("Etapa_Enfriamiento" AND #TOF_Enfriamiento.Q);
+	    "Calentador" := "Etapa_Precal" OR ("Calor_Hab" AND NOT #TONR_Tueste.Q);
+	    "Ventilador" := "Etapa_Enfriamiento" AND #TOF_Enfriamiento.Q;
+	    "Fin_Lote" := "Lote_Terminado";
+	    "Fin_Serie" := "Serie_Cargada" AND #CTD_Lotes.Q;
+	    "Alarma" := "Alarma_Mem";
+	END_REGION
+
+END_FUNCTION_BLOCK
+
