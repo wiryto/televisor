@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tostadora de cacao — Resumen</title>
+<style>
+  @page { size: A4; margin: 11mm 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; font-size: 9.6pt; line-height: 1.4; margin: 0; }
+  h1 { font-size: 17pt; margin: 0; color: #1f3a5f; }
+  h2 { font-size: 10.6pt; margin: 10px 0 4px; color: #1f3a5f; border-bottom: 1.2px solid #c9d4e3; padding-bottom: 1px; }
+  .top { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #1f3a5f; padding-bottom: 4px; }
+  .sub { color: #555; font-size: 8.4pt; margin-top: 1px; }
+  .campos { font-size: 8.4pt; text-align: right; line-height: 1.7; }
+  .campos span { display: inline-block; border-bottom: 1px solid #777; width: 165px; }
+  .cols { display: flex; gap: 12px; }
+  .cols > div { flex: 1; }
+  ol, ul { margin: 2px 0; padding-left: 15px; }
+  li { margin: 1.2px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.9pt; }
+  th, td { border: 1px solid #c9d4e3; padding: 2.6px 5px; text-align: left; vertical-align: top; }
+  th { background: #eef3f9; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 8.7pt; }
+  .flujo { display: flex; align-items: stretch; gap: 0; margin: 4px 0 2px; }
+  .etapa { flex: 1; border: 1.4px solid #1f3a5f; border-radius: 5px; padding: 5px 4px; text-align: center; background: #f6f9fc; font-size: 8.6pt; }
+  .etapa b { display: block; font-size: 8.4pt; color: #1f3a5f; }
+  .flecha { width: 14px; display: flex; align-items: center; justify-content: center; color: #1f3a5f; font-weight: bold; }
+  .ok { color: #157a3c; font-weight: bold; }
+  .nota { color: #555; font-size: 8.4pt; }
+  .obs { border: 1px dashed #999; padding: 6px 8px; margin-top: 4px; line-height: 2.1; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div>
+    <h1>Automatización del tostado de cacao</h1>
+    <div class="sub">Laboratorio de PLC · Siemens S7-1200 (CPU 1214C DC/DC/DC) · TIA Portal V16 · LAD / SCL</div>
+  </div>
+  <div class="campos">Nombre: <span></span><br>Fecha: <span></span></div>
+</div>
+
+<h2>1. Descripción</h2>
+<p style="margin:2px 0">Tostadora por lotes: el operador carga y descarga el cacao; el PLC controla tiempos, agitación y cantidad
+de lotes. Una serie son 3 lotes. Solo señales digitales; las cargas se representan con pilotos de 24 V DC.</p>
+
+<div class="flujo">
+  <div class="etapa"><b>Espera</b>Cargar_Serie → CTD = 3</div>
+  <div class="flecha">→</div>
+  <div class="etapa"><b>Precalentamiento</b>TON 5 s · calor + agitación</div>
+  <div class="flecha">→</div>
+  <div class="etapa"><b>Tueste</b>TONR 15 s + CTU 4 vueltas</div>
+  <div class="flecha">→</div>
+  <div class="etapa"><b>Enfriamiento</b>TOF 8 s · ventilador + agitación</div>
+  <div class="flecha">→</div>
+  <div class="etapa"><b>Fin de lote</b>CTD −1 · Rearme</div>
+</div>
+
+<div class="cols">
+<div>
+  <h2>2. Secuencia de operación</h2>
+  <ol>
+    <li><b>Serie:</b> en espera y con <code>Paro_OK</code>, un pulso de <code>Cargar_Serie</code> carga 3 lotes en el CTD.</li>
+    <li><b>Arranque:</b> flanco de <code>Marcha</code> con serie cargada, lotes pendientes, tapa cerrada, paro sano y sin pausa.</li>
+    <li><b>Precalentamiento (TON 5 s):</b> calentador y agitador encendidos.</li>
+    <li><b>Tueste:</b> el TONR acumula 15 s de calor y el CTU cuenta 4 vueltas (flanco detectado antes de los permisos). En pausa: calor apagado, agitación activa, tiempo conservado y vueltas ignoradas.</li>
+    <li><b>Enfriamiento (TOF 8 s):</b> el TOF se prepara en el tueste; al salir mantiene ventilador y agitador 8 s. Al vencer descuenta un solo lote.</li>
+    <li><b>Fin:</b> piloto <code>Fin_Lote</code>; Rearme vuelve a espera. Al tercer lote, también <code>Fin_Serie</code>.</li>
+  </ol>
+  <h2>3. Paro e interbloqueo</h2>
+  <ul>
+    <li>Paro o tapa abierta en etapa activa: apagado inmediato (aunque el TOF siga), alarma enclavada y lote pendiente.</li>
+    <li>Rearme solo con tapa cerrada y paro sano; limpia TONR y contador de vueltas. Siempre se exige un nuevo pulso de Marcha.</li>
+  </ul>
+</div>
+<div>
+  <h2>4. Entradas y salidas</h2>
+  <table>
+    <tr><th>Dir.</th><th>Variable</th><th>Función</th></tr>
+    <tr><td>%I0.4</td><td>Marcha</td><td>Inicia un lote (flanco)</td></tr>
+    <tr><td>%I0.5</td><td>Rearme</td><td>Fin de lote o alarma</td></tr>
+    <tr><td>%I0.6</td><td>Pulso_Vuelta</td><td>Sensor de giro simulado</td></tr>
+    <tr><td>%I0.7</td><td>Cargar_Serie</td><td>Carga 3 lotes</td></tr>
+    <tr><td>%I1.0</td><td>Pausa</td><td>1 = pausa de tueste</td></tr>
+    <tr><td>%I1.1</td><td>Paro_OK</td><td>NC: 1 en reposo</td></tr>
+    <tr><td>%I1.2</td><td>Tapa_Cerrada</td><td>1 = tapa cerrada</td></tr>
+    <tr><td>%Q0.0–0.2</td><td colspan="2">Agitador · Calentador · Ventilador</td></tr>
+    <tr><td>%Q0.3–0.5</td><td colspan="2">Fin_Lote · Fin_Serie · Alarma</td></tr>
+  </table>
+  <div class="nota">%I0.0–%I0.3 del tablero vienen de relés; por eso las entradas se reubicaron.</div>
+  <h2>5. Estructura del programa</h2>
+  <ul>
+    <li><b>OB1 Main</b> llama a <b>FB_Tostadora</b> con su <b>DB de instancia</b> <code>IDB_Tostadora</code>.</li>
+    <li>Instancias: <code>TON_Precal</code>, <code>TONR_Tueste</code>, <code>TOF_Enfriamiento</code>, <code>CTU_Vueltas</code>, <code>CTD_Lotes</code>, R_TRIG de flancos.</li>
+    <li>Bits de etapa: <code>Etapa_Precal</code>, <code>Etapa_Tueste</code>, <code>Etapa_Enfriamiento</code>, <code>Lote_Terminado</code>, <code>Alarma_Mem</code>.</li>
+  </ul>
+</div>
+</div>
+
+<h2>6. Pruebas</h2>
+<table>
+  <tr><th style="width:15%">Prueba</th><th style="width:40%">Estímulo</th><th>Resultado esperado</th><th style="width:9%">Estado</th></tr>
+  <tr><td>Precalentamiento</td><td>Cargar serie y Marcha con permisos</td><td>El tueste empieza a los 5 s</td><td class="ok">Cumple</td></tr>
+  <tr><td>Pausa</td><td>Pausa a los 6 s, pulso de vuelta, reanudar</td><td>Calor apagado; TONR conserva 6 s; vuelta ignorada</td><td class="ok">Cumple</td></tr>
+  <tr><td>Doble condición</td><td>15 s primero, 4.º pulso pendiente</td><td>Calor apagado; enfría al 4.º pulso</td><td class="ok">Cumple</td></tr>
+  <tr><td>Enfriamiento</td><td>Cumplir ambas metas</td><td>Ventilador y agitador 8 s; CTD descuenta una vez</td><td class="ok">Cumple</td></tr>
+  <tr><td>Paro y rearme</td><td>Paro durante el enfriamiento, rearmar</td><td>Apagado y alarma; lote pendiente; nueva Marcha</td><td class="ok">Cumple</td></tr>
+  <tr><td>Serie completa</td><td>3 lotes con rearme; intentar un 4.º</td><td>Fin de serie; arranque bloqueado hasta nueva carga</td><td class="ok">Cumple</td></tr>
+</table>
+<div class="nota">Verificado en simulación por computadora del ciclo de scan (16 pruebas). Pendiente de comprobar en el tablero.</div>
+
+<h2>7. Observaciones del video «Chocolate casero A BRAZO»</h2>
+<div class="obs">
+  1. Minuto ____ : ____ — ______________________________________________________________________<br>
+  2. Minuto ____ : ____ — ______________________________________________________________________
+</div>
+
+</body>
+</html>
