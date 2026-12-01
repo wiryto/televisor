@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Secador de sólidos — Resumen</title>
+<style>
+  @page { size: A4; margin: 11mm 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; font-size: 9.2pt; line-height: 1.36; margin: 0; }
+  h1 { font-size: 17pt; margin: 0; color: #1f3a5f; }
+  h2 { font-size: 10.4pt; margin: 9px 0 4px; color: #1f3a5f; border-bottom: 1.2px solid #c9d4e3; padding-bottom: 1px; }
+  .top { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #1f3a5f; padding-bottom: 4px; }
+  .sub { color: #555; font-size: 8.4pt; margin-top: 1px; }
+  .campos { font-size: 8.6pt; text-align: right; }
+  .cols { display: flex; gap: 12px; }
+  .cols > div { flex: 1; }
+  ol, ul { margin: 2px 0; padding-left: 15px; }
+  li { margin: 1.2px 0; }
+  p { margin: 2px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.6pt; }
+  th, td { border: 1px solid #c9d4e3; padding: 2.2px 5px; text-align: left; vertical-align: top; }
+  th { background: #eef3f9; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 8.5pt; }
+  .flujo { display: flex; align-items: stretch; margin: 5px 0 2px; }
+  .etapa { flex: 1; border: 1.4px solid #1f3a5f; border-radius: 5px; padding: 4px; text-align: center; background: #f6f9fc; font-size: 8.4pt; }
+  .etapa b { display: block; font-size: 8.8pt; color: #1f3a5f; }
+  .flecha { width: 14px; display: flex; align-items: center; justify-content: center; color: #1f3a5f; font-weight: bold; }
+  .ok { color: #157a3c; font-weight: bold; }
+  .nota { color: #555; font-size: 8.2pt; }
+  .crono { font-family: Consolas, "Courier New", monospace; font-size: 8.4pt; background: #f6f9fc; border: 1px solid #c9d4e3; border-radius: 4px; padding: 4px 6px; margin: 3px 0; white-space: pre; line-height: 1.35; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div>
+    <h1>Secador de sólidos automatizado</h1>
+    <div class="sub">PLC Siemens S7-1200 · TIA Portal V16 · LAD/KOP · Solo señales digitales</div>
+  </div>
+  <div class="campos"><!--NOMBRE--></div>
+</div>
+
+<h2>1. Descripción</h2>
+<p>Una banda transportadora lleva las piezas a través de la cámara de secado. El calentamiento se representa con
+dos válvulas ON/OFF (aire y combustible) y un mechero simulado. La relación aire-combustible se convierte en
+<b>tiempos de apertura</b>: ambas válvulas abren a la vez y cada una cierra al terminar su tiempo. Un sensor digital
+y un CTU cuentan las piezas que salen. Sin señales analógicas ni PID.</p>
+
+<div class="flujo">
+  <div class="etapa"><b>Detenido</b>Todo apagado; el conteo se conserva</div>
+  <div class="flecha">→</div>
+  <div class="etapa"><b>START</b>Marcha enclavada, motor ON</div>
+  <div class="flecha">→</div>
+  <div class="etapa"><b>Inicio de ciclo</b>Tiempos congelados; aire y combustible abren juntos</div>
+  <div class="flecha">→</div>
+  <div class="etapa"><b>Temporización</b>Cada TON cierra su válvula</div>
+  <div class="flecha">→</div>
+  <div class="etapa"><b>Fin de ciclo</b>Motor sigue; nuevo ciclo con Iniciar_Ciclo</div>
+</div>
+
+<div class="cols">
+<div>
+  <h2>2. Relación aire-combustible (DB_Proceso)</h2>
+  <ul>
+    <li><code>Porcentaje_Combustible = 100 − Porcentaje_Aire</code> (SUB) y la suma se valida = 100 (ADD).</li>
+    <li><code>Tiempo = Tiempo_Base × % / 100</code> en DInt (ms), con MUL y DIV. 75 000 ms no cabe en un Int.</li>
+    <li>Válido si 0 ≤ % ≤ 100 y 0 &lt; Tiempo_Base ≤ 5 h; si no, el ciclo no arranca.</li>
+    <li>Al iniciar el ciclo los tiempos se copian a <code>Tiempo_*_Ciclo</code>: cambiar el % no altera el ciclo en curso.</li>
+  </ul>
+  <div class="crono">Ejemplo 75 % / 25 % (base 100 s)
+t [s]     0        25                75
+Aire      |===========================|
+Comb.     |========|
+Mechero   |========|
+Ciclo     |===========================|  fin a los 75 s</div>
+  <h2>3. Seguridad de mando</h2>
+  <ul>
+    <li>START por flanco (R_TRIG) y enclavamiento; STOP y emergencia con contactos NC (1 = normal).</li>
+    <li>Al soltar la emergencia no rearranca: hace falta un nuevo START.</li>
+    <li>STOP o emergencia: motor, válvulas y mechero OFF; temporizadores a cero; el conteo se conserva.</li>
+  </ul>
+</div>
+<div>
+  <h2>4. Entradas, salidas y datos</h2>
+  <table>
+    <tr><th>Dir.</th><th>Variable</th><th>Función</th></tr>
+    <tr><td>%I0.0</td><td>Sensor_Piezas</td><td>Detecta piezas</td></tr>
+    <tr><td>%I0.1</td><td>Start</td><td>Arranque (NA)</td></tr>
+    <tr><td>%I0.2</td><td>Stop_OK</td><td>Paro (NC)</td></tr>
+    <tr><td>%I0.3</td><td>Emergencia_OK</td><td>Emergencia simulada (NC)</td></tr>
+    <tr><td>%I0.4</td><td>Reset_Contador</td><td>Pone a cero el CTU</td></tr>
+    <tr><td>%I0.5</td><td>Iniciar_Ciclo</td><td>Nuevo ciclo de válvulas</td></tr>
+    <tr><td>%Q0.0</td><td>Motor_Banda</td><td>Banda transportadora</td></tr>
+    <tr><td>%Q0.1</td><td>Valvula_Combustible</td><td>ON/OFF</td></tr>
+    <tr><td>%Q0.2</td><td>Valvula_Aire</td><td>ON/OFF</td></tr>
+    <tr><td>%Q0.3</td><td>Mechero_Simulado</td><td>Aire Y combustible abiertos</td></tr>
+  </table>
+  <h2>5. Estructura del programa</h2>
+  <ul>
+    <li><b>OB1 Main</b> en LAD, 19 segmentos (el 4 es «Relación aire-combustible»).</li>
+    <li><b>DB_Proceso</b>: porcentajes, tiempos base / calculados / de ciclo, ET de cada TON, piezas y meta.</li>
+    <li>DB de instancia: <code>TON_Aire</code>, <code>TON_Combustible</code>, <code>CTU_Piezas</code> (DInt) y tres R_TRIG.</li>
+    <li>Sensor por pulsador o por Clock Memory de 1 Hz (MB100, <code>Clock_1Hz</code>).</li>
+  </ul>
+</div>
+</div>
+
+<h2>6. Pruebas</h2>
+<table>
+  <tr><th style="width:24%">Prueba</th><th>Resultado esperado</th><th style="width:9%">Estado</th></tr>
+  <tr><td>START / soltar START</td><td>Motor encendido y se mantiene</td><td class="ok">Cumple</td></tr>
+  <tr><td>50/50 · 75/25 · 25/75 · 100/0</td><td>Válvulas abiertas 50/50 s · 75/25 s · 25/75 s · 100/0 s; abren en el mismo scan</td><td class="ok">Cumple</td></tr>
+  <tr><td>Porcentaje inválido</td><td>Relacion_Valida = 0; no inicia ciclo</td><td class="ok">Cumple</td></tr>
+  <tr><td>Cambiar % durante el ciclo</td><td>Se conservan los tiempos originales</td><td class="ok">Cumple</td></tr>
+  <tr><td>5 pulsos / sensor mantenido</td><td>Cuenta 5 / cuenta solo 1</td><td class="ok">Cumple</td></tr>
+  <tr><td>STOP · emergencia · liberar</td><td>Salidas OFF; marcha cancelada; no rearranca solo; conteo conservado</td><td class="ok">Cumple</td></tr>
+  <tr><td>Nuevo ciclo</td><td>Temporizadores desde cero; no se repite automáticamente</td><td class="ok">Cumple</td></tr>
+</table>
+<div class="nota">Verificado en simulación por computadora del ciclo de scan (39 pruebas). Pendiente de comprobar en PLCSIM.
+Simulación académica: no conectar a equipos reales de combustible o ignición.</div>
+
+</body>
+</html>
