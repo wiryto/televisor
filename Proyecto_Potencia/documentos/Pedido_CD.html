@@ -1,0 +1,144 @@
+<title>Pedido C&amp;D Technologia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a shopping list to take to the store or order online
+   IDEA a printed order slip / packing list: rows to tick, totals at the bottom
+   PICTURE the order itself: each item as a row with its option, qty and a link
+   COLOUR white ground, near-black ink, metro green #00a05a for ticks, amber #ffb400 for warnings
+   TYPE Figtree 800 for title and totals + Figtree 400/600 for text
+   LAYOUT title + total strip on top; list full width; copy-order box below; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#11151b,#eef1f5);--soft:light-dark(#5b6472,#a7b0bd);--line:light-dark(#e3e6ea,#262c35);--panel:light-dark(#f5f7f9,#161b22);--ok:#00a05a;--okbg:light-dark(#e3f5ec,#0f2a1f);--warn:#b37a00;--warnbg:light-dark(#fff4d6,#2b2410);--link:light-dark(#0a5cff,#7aa8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,Arial,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1000px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;border-bottom:3px solid var(--ink);padding-bottom:16px}
+h1{font-weight:800;font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.sub{color:var(--soft);margin:6px 0 0}
+.tot{text-align:right}
+.tot b{display:block;font-weight:800;font-size:clamp(30px,5vw,44px);line-height:1;white-space:nowrap}
+.tot span{color:var(--soft);font-size:14px}
+.progress{height:8px;background:var(--line);border-radius:4px;margin-top:16px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
+ul{list-style:none;padding:0;margin:8px 0 0}
+li.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px 16px;align-items:center;padding:16px 4px;border-bottom:1px solid var(--line)}
+li.row.done .name{text-decoration:line-through;color:var(--soft)}
+li.row.done{background:var(--okbg)}
+.chk{width:28px;height:28px;accent-color:var(--ok);margin:0 8px;cursor:pointer}
+.name{font-weight:600;font-size:17px;line-height:1.3}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:14px;color:var(--soft)}
+.opt{color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-weight:600}
+.stock.low{color:var(--warn);font-weight:600}
+.right{text-align:right;white-space:nowrap}
+.qty{font-weight:800;font-size:22px}
+.sum{font-size:14px;color:var(--soft)}
+a.go{display:inline-block;margin-top:6px;font-weight:600;color:var(--link);text-decoration:none;font-size:15px}
+a.go:hover,a.go:focus-visible{text-decoration:underline}
+.note{background:var(--warnbg);border-left:4px solid var(--warn);padding:12px 16px;border-radius:6px;margin-top:20px;font-size:15px}
+.copy{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:24px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.copy h2{font-size:20px;margin:0;font-weight:800}
+textarea{width:100%;min-height:210px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 16px Figtree,Arial,sans-serif;padding:11px 18px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;min-height:44px}
+button.sec{background:transparent;color:var(--ink)}
+button:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+#msg{font-size:14px;color:var(--ok);font-weight:600}
+.small{font-size:13px;color:var(--soft);margin-top:18px}
+@media(max-width:600px){li.row{grid-template-columns:36px minmax(0,1fr)}.right{grid-column:2;text-align:left;display:flex;gap:12px;align-items:baseline}.tot{text-align:left}}
+@media(prefers-reduced-motion:reduce){.progress i{transition:none}}
+</style>
+
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Pedido C&amp;D Technologia</h1>
+      <p class="sub">Corrección de FP · opción B con ESP32 · el breaker de 3 polos se consigue aparte</p>
+    </div>
+    <div class="tot"><b id="total">L0</b><span id="cuenta">0 de 0 en el carrito</span></div>
+  </div>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+
+  <ul id="lista"></ul>
+
+  <div class="note"><b>Los capacitores de 6 µF:</b> solo quedan 3, justo los que hacen falta. Pídanlos primero. Si ya no hay, la alternativa es 3 de <b>450V 5UF</b> (L90 c/u).</div>
+
+  <section class="copy" aria-labelledby="ct">
+    <h2 id="ct">Pedido para copiar</h2>
+    <textarea id="texto" readonly aria-label="Texto del pedido"></textarea>
+    <div class="btns">
+      <button id="copiar" type="button">Copiar pedido</button>
+      <button id="limpiar" type="button" class="sec">Desmarcar todo</button>
+      <span id="msg" role="status"></span>
+    </div>
+  </section>
+
+  <p class="small">Precios y existencias tomados de cdtechnologia.net el 2 de diciembre de 2026; confírmenlos al pedir. Cada enlace abre el producto con la opción ya elegida. Marquen cada producto cuando lo agreguen al carrito.</p>
+</div></div>
+
+<script>
+{
+  const items = [
+    {id:'esp32', n:'Tarjeta de desarrollo WIFI Bluetooth ESP32 NodeMcu-32 Soldada', o:'Soldada', q:1, p:360, s:'21 en stock', u:'https://cdtechnologia.net/5921-6700-tarjeta-de-desarrollo-wifi-bluetooth-esp32-nodemcu-32-soldado.html#/2881-tipo-tarjeta_de_desarrollo_wifi_bluetooth_esp32_nodemcu_32_soldada', f:'Control: va enchufado en la placa verde'},
+    {id:'c45', n:'Capacitor de arranque de motor de ventilador CBB61 450V 0.8UF - 25UF', o:'450V 4.5UF', q:3, p:90, s:'27 en stock', u:'https://cdtechnologia.net/2173-3548-capacitor-de-arranque-de-motor-de-ventilador-cbb61-450v-08uf-25uf.html#/1489-valor-450v_45uf', f:'Paso 1 (los 3 relés)'},
+    {id:'c6', n:'Capacitor de arranque de motor de ventilador CBB61 450V 0.8UF - 25UF', o:'450V 6UF', q:3, p:80, s:'solo 3 en stock', low:true, u:'https://cdtechnologia.net/2173-4487-capacitor-de-arranque-de-motor-de-ventilador-cbb61-450v-08uf-25uf.html#/2001-valor-450v_6uf', f:'Paso 2 (breaker manual)'},
+    {id:'r', n:'Resistencias de Filamento de Carbon 1W 5% 1 Valor (10 Unidades)', o:'100-K', q:1, p:40, s:'12 en stock', u:'https://cdtechnologia.net/1994-5040-resistencias-de-filamento-de-carbon-1w-5-1-valor-10-unidades.html#/197-valor-100_k', f:'Una en paralelo con cada capacitor (se usan 6)'},
+    {id:'f', n:'Fusible de Vidrio 0.1-20A 250V 5x20mm', o:'1A', q:8, p:10, s:'492 en stock', u:'https://cdtechnologia.net/2550-655-fusible-de-vidrio-01-20a-250v-5x20mm.html#/477-valor-1a', f:'6 capacitores + 1 PZEM + 1 repuesto'},
+    {id:'pf', n:'Portafusible con Cable', o:'5X20MM', q:7, p:15, s:'462 en stock', u:'https://cdtechnologia.net/3685-1864-portafusible-con-cable.html#/1165-tamano-5x20mm', f:'6 capacitores + 1 PZEM'}
+  ];
+  const KEY = 'pedido-cd-marcados';
+  let marcados = {};
+  try { marcados = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { marcados = {}; }
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const L = n => 'L' + n.toLocaleString('en-US');
+  const lista = document.getElementById('lista');
+
+  function guardar() { try { localStorage.setItem(KEY, JSON.stringify(marcados)); } catch (e) {} }
+
+  function pintar() {
+    lista.innerHTML = items.map(it => `
+      <li class="row${marcados[it.id] ? ' done' : ''}">
+        <input class="chk" type="checkbox" id="k-${it.id}" data-id="${it.id}" ${marcados[it.id] ? 'checked' : ''} aria-label="Agregado al carrito: ${esc(it.n)}, ${esc(it.o)}">
+        <div>
+          <label class="name" for="k-${it.id}">${esc(it.n)}</label>
+          <div class="meta"><span>Opción <span class="opt">${esc(it.o)}</span></span><span>${esc(it.f)}</span><span class="stock${it.low ? ' low' : ''}">${esc(it.s)}</span></div>
+          <a class="go" href="${it.u}" target="_blank" rel="noopener">Abrir en la tienda →</a>
+        </div>
+        <div class="right"><div class="qty">× ${it.q}</div><div class="sum">${L(it.p)} c/u · <b>${L(it.p * it.q)}</b></div></div>
+      </li>`).join('');
+    const total = items.reduce((a, it) => a + it.p * it.q, 0);
+    const hechos = items.filter(it => marcados[it.id]).length;
+    document.getElementById('total').textContent = L(total);
+    document.getElementById('cuenta').textContent = `${hechos} de ${items.length} en el carrito · sin el breaker`;
+    document.getElementById('bar').style.width = (100 * hechos / items.length) + '%';
+    document.getElementById('texto').value =
+      'Pedido C&D Technologia\n' +
+      items.map(it => `- ${it.q} x ${it.n} — opción ${it.o} — ${L(it.p * it.q)}`).join('\n') +
+      `\nTotal aprox.: ${L(total)}`;
+  }
+
+  lista.addEventListener('change', e => {
+    const id = e.target.dataset.id;
+    if (!id) return;
+    marcados[id] = e.target.checked;
+    guardar();
+    pintar();
+    const el = document.getElementById('k-' + id);
+    if (el) el.focus();
+  });
+
+  document.getElementById('copiar').addEventListener('click', async () => {
+    const msg = document.getElementById('msg');
+    const t = document.getElementById('texto');
+    try { await navigator.clipboard.writeText(t.value); msg.textContent = 'Copiado'; }
+    catch (e) { t.focus(); t.select(); msg.textContent = 'Seleccionado: cópienlo con Ctrl+C'; }
+    setTimeout(() => { msg.textContent = ''; }, 3000);
+  });
+
+  document.getElementById('limpiar').addEventListener('click', () => { marcados = {}; guardar(); pintar(); });
+
+  pintar();
+}
+</script>

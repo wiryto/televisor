@@ -1,0 +1,50 @@
+# Proyecto Potencia: corrección del factor de potencia de un motor trifásico
+
+Proyecto de la clase de Electrónica de Potencia (UNITEC). Un ESP32 lee el factor de potencia (FP) con un medidor PZEM-004T y conecta capacitores para mostrar **3 etapas**: FP bajo, FP medio y FP casi 1.
+
+- **Presentación:** https://claude.ai/artifact/UvPywoUbfQCB4TFqjMmYqe
+- **Página de pedido (C&D Technologia):** https://claude.ai/artifact/9rwyasggqtXnH3Dx9uck19 (copia en `documentos/Pedido_CD.html`)
+
+## Diseño actual (opción B con ESP32)
+
+| Etapa | Qué se conecta | FP en vacío (estim.) | FP con carga (estim.) |
+|---|---|---|---|
+| 1 – Inicial | Nada | ≈ 0.20 | ≈ 0.75 |
+| 2 – Media | Botón BOOT → 3 relés SSR conectan 3 × 4.5 µF | ≈ 0.32 | ≈ 0.88 |
+| 3 – Final | Subir el breaker de 3 polos → se suman 3 × 6 µF (10.5 µF por fase) | ≈ 0.95 | ≈ 0.99 |
+
+- **Motor:** YBP90-6Y5, 150 W, 220 V, 0.9 A, 50 Hz. **Medido en vacío:** 0.514 A en las 3 líneas, 204–207 V entre fases.
+- **Capacitores:** en estrella, con el punto común **suelto**. Cada uno lleva una resistencia de 100 kΩ 1 W en paralelo y un fusible de 1 A.
+- **Relés:** 3 SSR-25 DA, uno por fase en el paso 1. Peor caso al abrir: ≈ 420 V (límite ≈ 537 V). El 4.º SSR queda de repuesto.
+- **Medición:** 1 PZEM con la dona en L1 antes de los capacitores. El voltaje va a L1 (con fusible de 1 A) y al **neutro de una toma normal de 120 V**, porque la toma trifásica del laboratorio no trae neutro.
+- **Control:** ESP32 NodeMcu-32 de 30 pines enchufado en la placa del grupo anterior. Relés en J5/J6/J7 (GPIO26/27/14), PZEM en J4 (RX2/TX2) y J3 (VIN/GND), LCD 16×2 I2C en GPIO21/22 (soldar 2 cables).
+
+```
+Toma trifásica (L1, L2, L3, tierra) → breaker C16 → dona del PZEM en L1 → derivación
+   ├─ Paso 1: fusible → relé SSR → 4.5 µF (×3, punto común suelto)
+   ├─ Paso 2: breaker 3P → fusible → 6 µF (×3, punto común suelto)
+   └─ Motor (L1, L2, L3 + tierra)
+Toma normal 120 V → neutro → PZEM (borne N) · cargador USB → ESP32
+```
+
+## Carpetas
+
+| Carpeta | Contenido |
+|---|---|
+| `codigo/Correccion_FP_SSR/` | Código para ESP32 o Arduino UNO (se elige la placa en el IDE). Probado en PC con librerías simuladas; **falta cargarlo en el ESP32 real** |
+| `documentos/` | Lista de compra actual, página de pedido y la revisión de la placa anterior (foto marcada y pruebas de continuidad) |
+| `documentos/anteriores/` | Versiones anteriores del diseño (ver nota abajo) |
+| `diagramas/` | Dónde medir el voltaje, cómo conectar el neutro al PZEM y la placa marcada para el ESP32 |
+| `fotos/` | Motor, mediciones, caja y placa del grupo anterior |
+| `proyecto_anterior/` | Proteus del grupo anterior (.pdsprj) y el PDF de cómo lo hicieron |
+| `CLAUDE.md` | Resumen completo del proyecto y registro de decisiones |
+
+**Nota sobre `documentos/anteriores/`:** esos PDF son de versiones previas. En algunas partes ya no aplican: hablan de TRIAC/DIAC/IGBT, Arduino UNO, capacitores de 4 µF, 4 o 6 relés o el punto común al neutro. Lo vigente está en este README, en la presentación y en `CLAUDE.md`.
+
+## Pendiente
+
+1. Comprar (los capacitores de 6 µF primero: quedan 3 en C&D) y conseguir el breaker de 3 polos y el enchufe para el neutro.
+2. Limpiar la placa, revisar continuidad y que no haya corto entre VIN y GND, y quitar los cables de 120 V de las barreras.
+3. Cargar el código en el ESP32 y probar sin 120 V (BOOT 3 s = modo prueba).
+4. Armar la potencia y probar las 3 etapas con el motor, comparando la LCD con la pinza.
+5. Al terminar: bajar el breaker del paso 2 → etapa 1 → apagar el motor.
