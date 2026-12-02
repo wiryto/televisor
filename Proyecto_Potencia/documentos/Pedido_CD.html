@@ -55,7 +55,7 @@ button:focus-visible{outline:3px solid var(--link);outline-offset:2px}
   <div class="top">
     <div>
       <h1>Pedido C&amp;D Technologia</h1>
-      <p class="sub">Corrección de FP · opción B con ESP32 · todo lo que hay en C&amp;D para el proyecto</p>
+      <p class="sub">Corrección de FP · opción B con ESP32 · solo lo indispensable (el breaker de 3 polos ya lo tienen)</p>
     </div>
     <div class="tot"><b id="total">L0</b><span id="cuenta">0 de 0 en el carrito</span></div>
   </div>
@@ -64,7 +64,7 @@ button:focus-visible{outline:3px solid var(--link);outline-offset:2px}
   <ul id="lista"></ul>
 
   <div class="note"><b>Los capacitores de 6 µF:</b> solo quedan 3, justo los que hacen falta. Pídanlos primero. Si ya no hay, la alternativa es 3 de <b>450V 5UF</b> (L90 c/u, 38 en stock).</div>
-  <div class="note"><b>No está en C&amp;D (ferretería):</b> ≈ 5 m de cable THHN 16 o 18 AWG, un enchufe con ≈ 2 m de cable de 2 hilos (o una extensión vieja) y, solo si el breaker del paso 2 no cabe en el riel que tienen, un pedazo de riel DIN de 35 mm. Opcional: foco incandescente de 100 W con socket.</div>
+  <div class="note"><b>Fuera de C&amp;D:</b> ≈ 5 m de cable calibre 16 o 18 para la potencia y un enchufe con cable de 2 hilos (o una extensión vieja) para el neutro. Para el micro-USB prueben primero el kit que ya tienen.</div>
 
   <section class="copy" aria-labelledby="ct">
     <h2 id="ct">Pedido para copiar</h2>
@@ -87,13 +87,7 @@ button:focus-visible{outline:3px solid var(--link);outline-offset:2px}
     {id:'c6', n:'Capacitor de arranque de motor de ventilador CBB61 450V 0.8UF - 25UF', o:'450V 6UF', q:3, p:80, s:'solo 3 en stock', low:true, u:'https://cdtechnologia.net/2173-4487-capacitor-de-arranque-de-motor-de-ventilador-cbb61-450v-08uf-25uf.html#/2001-valor-450v_6uf', f:'Paso 2 (breaker manual)'},
     {id:'r', n:'Resistencias de Filamento de Carbon 1W 5% 1 Valor (10 Unidades)', o:'100-K', q:1, p:40, s:'12 en stock', u:'https://cdtechnologia.net/1994-5040-resistencias-de-filamento-de-carbon-1w-5-1-valor-10-unidades.html#/197-valor-100_k', f:'Una en paralelo con cada capacitor (se usan 6)'},
     {id:'f', n:'Fusible de Vidrio 0.1-20A 250V 5x20mm', o:'1A', q:8, p:10, s:'492 en stock', u:'https://cdtechnologia.net/2550-655-fusible-de-vidrio-01-20a-250v-5x20mm.html#/477-valor-1a', f:'6 capacitores + 1 PZEM + 1 repuesto'},
-    {id:'pf', n:'Portafusible con Cable', o:'5X20MM', q:7, p:15, s:'462 en stock', u:'https://cdtechnologia.net/3685-1864-portafusible-con-cable.html#/1165-tamano-5x20mm', f:'6 capacitores + 1 PZEM'},
-    {id:'brk', n:'Breaker 3 polos 25A - 63A DELIXI', o:'25A', q:1, p:300, s:'5 en stock', u:'https://cdtechnologia.net/4479-4190-interruptor-disyuntor-3-polos-25a-63a-delixi.html#/1147-valor-25a', f:'Interruptor del paso 2 (se sube a mano)'},
-    {id:'spl', n:'Conector de cables SPL-222', o:'2 entradas 4 salidas', q:1, p:45, s:'solo 2 en stock', low:true, u:'https://cdtechnologia.net/5509-6048-conector-de-cables-spl-222-.html#/2631-tipo-2_entradas_4_salidas', f:'Los 2 puntos comunes: cada entrada se une con 2 salidas (3 cables). Si se acaba: 3 entradas 6 salidas (L60)'},
-    {id:'r1k', n:'Resistencias de Filamento de Carbon 1/4W 1 Valor (10 Unidades)', o:'1-K', q:1, p:31, s:'43 en stock', u:'https://cdtechnologia.net/174-275-resistencias-de-filamento-de-carbon-14w-1-valor-10-unidades.html#/160-valor-1_k', f:'Una en serie: TX del PZEM → J4'},
-    {id:'tc', n:'Tubo de Termocontractil (Aislante) 1mm - 100mm', o:'4MM x 1M', q:1, p:46, s:'43 en stock', u:'https://cdtechnologia.net/2750-941-tubo-de-termocontractil-aislante-1mm-100mm.html#/657-tamano-4mm_x_1m', f:'Aislar las 100 kΩ y los empalmes'},
-    {id:'tu', n:'Terminal abierto tipo U 22-16AWG (20U)', o:'Única', q:1, p:100, s:'125 en stock', u:'https://cdtechnologia.net/2789-terminal-abierto-tipo-u-22-16awg-20u.html', f:'Cables firmes en tornillos de relés y breakers'},
-    {id:'usb', n:'Adaptador de Carga Rapida USB-C a Micro USB UGREEN', o:'Única', q:1, p:175, s:'13 en stock', opt:true, u:'https://cdtechnologia.net/3659-adaptador-de-carga-rapida-usb-c-a-micro-usb-ugreen.html', f:'Opcional: solo si su kit de cables no pasa datos al ESP32 (no suma al total)'}
+    {id:'pf', n:'Portafusible con Cable', o:'5X20MM', q:7, p:15, s:'462 en stock', u:'https://cdtechnologia.net/3685-1864-portafusible-con-cable.html#/1165-tamano-5x20mm', f:'6 capacitores + 1 PZEM'},,,,,
   ];
   const KEY = 'pedido-cd-marcados';
   let marcados = {};
@@ -118,7 +112,7 @@ button:focus-visible{outline:3px solid var(--link);outline-offset:2px}
     const total = items.reduce((a, it) => a + (it.opt ? 0 : it.p * it.q), 0);
     const hechos = items.filter(it => marcados[it.id]).length;
     document.getElementById('total').textContent = L(total);
-    document.getElementById('cuenta').textContent = `${hechos} de ${items.length} en el carrito · sin el opcional`;
+    document.getElementById('cuenta').textContent = `${hechos} de ${items.length} en el carrito `;
     document.getElementById('bar').style.width = (100 * hechos / items.length) + '%';
     document.getElementById('texto').value =
       'Pedido C&D Technologia\n' +
