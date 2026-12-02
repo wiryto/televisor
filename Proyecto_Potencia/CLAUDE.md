@@ -14,6 +14,8 @@ Proyecto de la clase de Electrónica de Potencia (UNITEC). Se reutiliza **la pla
 
 **Breaker de 3 polos del paso 2: YA LO TIENEN (2-dic-2026).** Pedido final solo con lo indispensable (L910): ESP32, 3 × 6 µF, 3 × 4.5 µF y 100 kΩ 1 W. **Sin fusibles** (decisión del grupo: el C16 protege contra cortos; los fusibles solo protegían mejor a los SSR). Sin termocontráctil, conector SPL-222, terminales ni 1 kΩ. El 3D y algunos PDF todavía muestran fusibles.
 
+**Continuidad de la placa verificada (2-dic-2026):** los 8 pares suenan (B-7→J5, B-6→J6, B-5→J7, A-2→GND de J5–J7, B-1/B-2→J3, A-6/A-7→J4) y no hay corto VIN–GND. La deducción de pines desde Proteus queda confirmada.
+
 **Compra en C&D (consultado 2-dic-2026, existencias por opción):** ESP32 NodeMcu-32 Soldada L360 (21) · CBB61 450V 4UF L80 ×3 (25) · 6UF L80 ×3 (solo 3) · 100-K 1W L40 (12) · fusible 5x20 1A ×8 L10 (hay 492) · portafusible 5x20 ×6 L15. Sin jumpers. Total L1,050 sin el breaker de 3 polos (lo consiguen aparte). Respaldo si no hay 6 µF: 3 × 5 µF (L90).
 
 **Decisión 2-dic-2026: la toma trifásica del laboratorio NO trae neutro (3 fases + tierra).** Se usa además una **toma normal de 120 V**: su neutro va al PZEM (voltaje L1–N, con fusible 1 A en L1) y ahí se enchufa el cargador del ESP32. Comprobar: neutro–tierra ≈ 0 V y neutro–L1 ≈ 119 V. Los capacitores quedan en **estrella con el punto común SUELTO** (no al neutro); con 3 relés por paso el peor caso en un relé abierto es 2.5 × pico de fase ≈ 420 V (< 537 V). Paso 1 = 3 × 4.5 µF.
