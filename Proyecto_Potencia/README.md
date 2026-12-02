@@ -33,7 +33,7 @@ Toma normal 120 V → neutro → PZEM (borne N) · cargador USB → ESP32
 | Carpeta | Contenido |
 |---|---|
 | `codigo/Correccion_FP_SSR/` | Código para ESP32 o Arduino UNO (se elige la placa en el IDE). Probado en PC con librerías simuladas; **falta cargarlo en el ESP32 real** |
-| `documentos/` | Lista de compra actual, página de pedido y la revisión de la placa anterior (foto marcada y pruebas de continuidad) |
+| `documentos/` | **`Pasos_y_Compras_FP.pdf`: qué hacer ahora sin las compras, qué falta comprar y qué ya deberían tener.** Lista de compra actual, página de pedido y la revisión de la placa anterior (foto marcada y pruebas de continuidad) |
 | `documentos/anteriores/` | Versiones anteriores del diseño (ver nota abajo) |
 | `modelo_3d/` | Modelo 3D de la caja: cómo lo hizo el grupo anterior y cómo lo haremos, con cables por color, corriente animada y las 3 etapas |
 | `diagramas/` | Dónde medir el voltaje, cómo conectar el neutro al PZEM y la placa marcada para el ESP32 |
