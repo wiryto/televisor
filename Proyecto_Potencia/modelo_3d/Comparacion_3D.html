@@ -5,59 +5,71 @@
 <style>
 /* VOICE work: comparación técnica para el grupo y el ingeniero
    IDEA la mesa de trabajo: la misma caja real, antes y después, una al lado de la otra
-   PICTURE dos vistas 3D sincronizadas de la caja, cables por color de línea y la corriente moviéndose
+   PICTURE dos vistas 3D sincronizadas de la caja, cables por color de línea, corriente moviéndose y breakers que se accionan
    COLOUR blanco, tinta #0b0b10, verde #00a862 (nuevo), rojo #d63b3b (se quita), ámbar #d98200 (cambia)
    TYPE Space Grotesk 500/700 + Inter
-   LAYOUT título y selector arriba; vistas 3D a todo el ancho con panel a la derecha en laptop; apilado en teléfono */
+   LAYOUT título y selector arriba; vistas 3D grandes con controles debajo y panel a la derecha en laptop; apilado en teléfono */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f12);--ink:light-dark(#0b0b10,#eef0f3);--soft:light-dark(#555d6b,#a3abb7);--line:light-dark(#dfe3e8,#2a2f37);--panel:light-dark(#f4f6f8,#15181d);--stage:light-dark(#e6e9e2,#1c2025);--tagbg:light-dark(rgba(255,255,255,.94),rgba(20,23,28,.92));--ok:#00a862;--bad:#d63b3b;--chg:#d98200;--keep:#5b6b80;--off:#9aa0a6}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip;margin:0}
-.band{padding-block:clamp(16px,2.4vw,32px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1400px;margin:0 auto}
+body.lock{overflow:hidden}
+.band{padding-block:clamp(16px,2.4vw,32px);padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1600px;margin:0 auto}
 .hd{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between}
 h1{font:700 clamp(30px,4vw,44px)/1.05 "Space Grotesk",Arial,sans-serif;letter-spacing:-.02em;margin:0}
 h2{font:700 clamp(24px,3vw,32px)/1.1 "Space Grotesk",Arial,sans-serif;letter-spacing:-.01em;margin:0 0 12px}
 h3{font:700 20px/1.2 "Space Grotesk",Arial,sans-serif;margin:0 0 8px}
-.sub{color:var(--soft);margin:6px 0 0;max-width:70ch}
+.sub{color:var(--soft);margin:6px 0 0;max-width:80ch;font-size:15px}
 .seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;flex-wrap:wrap}
-.seg button{font:600 15px "Space Grotesk",Arial,sans-serif;border:0;background:transparent;color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+.seg button{font:600 15px "Space Grotesk",Arial,sans-serif;border:0;background:transparent;color:var(--ink);padding:9px 14px;min-height:42px;cursor:pointer}
 .seg button+button{border-left:1.5px solid var(--ink)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.seg button:focus-visible,.cam button:focus-visible{outline:3px solid #2f6fd6;outline-offset:-3px}
+.seg button:focus-visible,.bar button:focus-visible{outline:3px solid #2f6fd6;outline-offset:-3px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-@media(min-width:1050px){.grid{grid-template-columns:minmax(0,1fr) 330px}}
-.views{position:relative;display:flex;gap:3px;height:clamp(460px,72vh,800px);border-radius:12px;overflow:hidden;background:var(--line);touch-action:none}
+@media(min-width:1100px){.grid{grid-template-columns:minmax(0,1fr) 340px}}
+.views{position:relative;display:flex;gap:3px;height:clamp(520px,80vh,980px);border-radius:12px;overflow:hidden;background:var(--line);touch-action:none}
 .view{position:relative;flex:1 1 0;overflow:hidden;background:var(--stage)}
 .view canvas{display:block;width:100%;height:100%}
 .css2d{position:absolute;inset:0;pointer-events:none}
-.css2d.off{visibility:hidden}
-@media(max-width:720px){.views.comp{flex-direction:column;height:min(94svh,880px)}}
+.css2d.off .tag:not(.mini){visibility:hidden}
+@media(max-width:720px){.views.comp{flex-direction:column;height:min(96svh,900px)}}
+.grid.max{position:fixed;inset:0;z-index:60;max-width:none;margin:0;background:var(--bg);overflow:auto;padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.grid.max .views{height:max(380px,calc(100svh - 150px))}
+@media(max-width:720px){.grid.max .views{height:max(380px,calc(100svh - 250px))}}
 .vt{position:absolute;top:10px;left:10px;z-index:3;display:flex;align-items:center;gap:8px;font:700 15px "Space Grotesk",Arial,sans-serif;background:var(--tagbg);border:1px solid var(--line);border-radius:8px;padding:5px 10px;pointer-events:none}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
 .ro{position:absolute;left:10px;bottom:10px;z-index:3;max-width:calc(100% - 20px);background:var(--tagbg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.35;pointer-events:none}
 .ro b{font-weight:600}
 .ro small{display:block;color:var(--soft);font-size:13px;margin-top:3px}
+.ro small.warn{color:#b35c00;font-weight:600}
 .lcd{display:grid;background:#1f4fd1;color:#eaf2ff;font:600 15px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:6px 10px;border:3px solid #0d0f12;border-radius:4px;white-space:pre;letter-spacing:.03em;width:max-content;max-width:100%}
-.loading{position:absolute;inset:0;display:grid;place-items:center;font:600 16px Inter,Arial,sans-serif;color:var(--soft);background:var(--stage);z-index:5}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font:600 16px Inter,Arial,sans-serif;color:var(--soft);background:var(--stage);z-index:5;text-align:center;padding:16px}
 .tag{display:inline-flex;align-items:center;gap:6px;font:500 13px/1.2 Inter,Arial,sans-serif;padding:3px 8px;border-radius:6px;background:var(--tagbg);color:var(--ink);border:1px solid var(--line);pointer-events:auto;cursor:pointer;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.1)}
 .tag i{width:8px;height:8px;border-radius:50%;flex:none}
 .tag.sel{outline:2.5px solid #f2b705}
-.view.narrow .tag.lo:not(.sel){display:none!important}
 .tag:focus-visible{outline:3px solid #2f6fd6}
-.cam{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
-.cam button,.btn{font:600 14px Inter,Arial,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:9px 13px;min-height:40px;cursor:pointer}
-.cam button:hover,.btn:hover{border-color:var(--soft)}
-.cam label{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;margin-left:4px}
-.cam input{width:18px;height:18px;accent-color:var(--ok)}
+.tag.mini{padding:1px 5px;border-radius:4px;font-weight:600;background:#0b0b10;color:#fff;border-color:#0b0b10}
+.tag.mini.far{display:none!important}
+.view.narrow .tag.lo:not(.sel){display:none!important}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+.bar>button{font:600 14px Inter,Arial,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer}
+.bar>button:hover{border-color:var(--soft)}
+.bar>button.big{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar label{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;margin-left:4px}
+.bar input{width:18px;height:18px;accent-color:var(--ok)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin-top:12px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.ctl .g{display:grid;gap:4px;justify-items:start}
+.ctl .g>span{font:600 13px Inter,Arial,sans-serif;color:var(--soft)}
+.ctl .seg button{padding:7px 14px;font-size:14px;min-height:40px;min-width:44px}
 .side{display:grid;gap:12px;align-content:start}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .card .lbl{font:600 14px Inter,Arial,sans-serif;margin:0 0 8px;color:var(--soft)}
-.card .seg{border-width:1.5px}
-.card .seg button{padding:8px 14px;font-size:14px}
-.ctl{display:grid;gap:12px}
 .info p{margin:4px 0 0;font-size:15px}
+.info ul{margin:6px 0 0;padding-left:18px;font-size:14.5px}
+.info li{margin:3px 0}
+.info .btn{font:600 14px Inter,Arial,sans-serif;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer;margin-top:10px}
 .cmp{display:grid;gap:10px;margin-top:6px}
 .cmp>div{border-left:3px solid var(--line);padding-left:10px}
 .chip{display:inline-block;font:600 12.5px Inter,Arial,sans-serif;color:#fff;border-radius:5px;padding:1px 7px;margin-left:6px;vertical-align:1px}
@@ -67,18 +79,21 @@ h3{font:700 20px/1.2 "Space Grotesk",Arial,sans-serif;margin:0 0 8px}
 .legend hr{border:0;border-top:1px solid var(--line);margin:10px 0}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font:600 14px Inter,Arial,sans-serif;color:var(--soft)}
-td:first-child{font-weight:600;white-space:nowrap}
+td:first-child{font-weight:600}
 td.e{color:var(--soft)}
 .note{color:var(--soft);font-size:14px;margin-top:10px;max-width:90ch}
+details{margin-top:22px}
+summary{font:700 20px "Space Grotesk",Arial,sans-serif;cursor:pointer}
+.ok{color:var(--ok);font-weight:600}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:600;color:var(--soft)}.stack td:first-child{display:block;font-size:16px}.stack td:first-child::before{content:none}}
 </style>
 
 <header class="band"><div class="wrap hd">
   <div>
     <h1>La caja en 3D: ellos y nosotros</h1>
-    <p class="sub">Gire arrastrando, acerque con la rueda o pellizcando. Toque una pieza o una etiqueta para ver qué es y qué cambia.</p>
+    <p class="sub">Arrastre para girar · rueda o pellizco para acercar · clic derecho o dos dedos para mover · doble clic (o doble toque) para acercarse a un punto · toque la palanca azul de un breaker para subirla o bajarla.</p>
   </div>
   <div class="seg" role="group" aria-label="Qué mostrar" id="segVista">
     <button type="button" data-v="ellos" aria-pressed="false">Ellos</button>
@@ -87,7 +102,7 @@ td.e{color:var(--soft)}
   </div>
 </div></header>
 
-<main class="band" style="padding-top:0"><div class="wrap grid">
+<main class="band" style="padding-top:0"><div class="wrap grid" id="grid">
   <section aria-label="Modelo 3D">
     <div class="views comp" id="views">
       <div class="view" id="v0">
@@ -96,15 +111,31 @@ td.e{color:var(--soft)}
       </div>
       <div class="view" id="v1">
         <div class="vt"><i class="dot" style="background:var(--ok)"></i>Nosotros · como lo haremos</div>
-        <div class="ro" id="ro1"><div class="lcd" id="lcdH"><span id="lcd1">Etapa 1 FP0.20</span><span id="lcd2">119V 0.51A 12.2W</span></div><small id="ro1s"></small></div>
+        <div class="ro"><div class="lcd"><span id="lcd1">Etapa 1</span><span id="lcd2">Leyendo PZEM...</span></div><small id="ro1s"></small><small id="ro1w" class="warn" hidden></small></div>
       </div>
       <div class="loading" id="loading">Cargando el modelo 3D…</div>
     </div>
-    <div class="cam" aria-label="Cámara y opciones">
+    <div class="ctl" aria-label="Controles">
+      <div class="g"><span>Nosotros · etapa (botón BOOT)</span>
+        <div class="seg" role="group" aria-label="Etapa" id="segEt"><button type="button" data-e="1" aria-pressed="true">1</button><button type="button" data-e="2" aria-pressed="false">2</button><button type="button" data-e="3" aria-pressed="false">3</button></div></div>
+      <div class="g"><span>Breaker paso 2 (nosotros)</span>
+        <div class="seg" role="group" aria-label="Breaker del paso 2" id="segB2"><button type="button" data-b="0" aria-pressed="true">Abajo</button><button type="button" data-b="1" aria-pressed="false">Arriba</button></div></div>
+      <div class="g"><span>Breaker C16 (general)</span>
+        <div class="seg" role="group" aria-label="Breaker general C16" id="segB1"><button type="button" data-b="0" aria-pressed="false">Abajo</button><button type="button" data-b="1" aria-pressed="true">Arriba</button></div></div>
+      <div class="g"><span>Relés de ellos</span>
+        <div class="seg" role="group" aria-label="Relés de ellos" id="segRel"><button type="button" data-r="0" aria-pressed="true">Apagados</button><button type="button" data-r="1" aria-pressed="false">Encendidos</button></div></div>
+      <div class="g"><span>Motor</span>
+        <div class="seg" role="group" aria-label="Carga del motor" id="segCarga"><button type="button" data-c="vacio" aria-pressed="true">En vacío</button><button type="button" data-c="carga" aria-pressed="false">Con carga</button></div></div>
+    </div>
+    <div class="bar" aria-label="Cámara y opciones">
+      <button type="button" class="big" id="bMax">Agrandar</button>
       <button type="button" data-p="general">Todo</button>
-      <button type="button" data-p="panel">Panel y breakers</button>
-      <button type="button" data-p="caja">Caja desde arriba</button>
+      <button type="button" data-p="breakers">Breakers</button>
+      <button type="button" data-p="reles">Relés y fusibles</button>
+      <button type="button" data-p="caps">Capacitores</button>
+      <button type="button" data-p="pzem">PZEM</button>
       <button type="button" data-p="placa">Placa</button>
+      <button type="button" data-p="caja">Desde arriba</button>
       <label><input type="checkbox" id="tLab" checked>Etiquetas</label>
       <label><input type="checkbox" id="tFlow" checked>Corriente</label>
       <label><input type="checkbox" id="tSt">Color por estado</label>
@@ -112,30 +143,6 @@ td.e{color:var(--soft)}
   </section>
 
   <aside class="side">
-    <div class="card ctl">
-      <div>
-        <p class="lbl">Nosotros: etapa (botón BOOT)</p>
-        <div class="seg" role="group" aria-label="Etapa" id="segEt">
-          <button type="button" data-e="1" aria-pressed="true">1 · Inicial</button>
-          <button type="button" data-e="2" aria-pressed="false">2 · Media</button>
-          <button type="button" data-e="3" aria-pressed="false">3 · Final</button>
-        </div>
-      </div>
-      <div>
-        <p class="lbl">Ellos: relés</p>
-        <div class="seg" role="group" aria-label="Relés de ellos" id="segRel">
-          <button type="button" data-r="0" aria-pressed="true">Apagados</button>
-          <button type="button" data-r="1" aria-pressed="false">Encendidos</button>
-        </div>
-      </div>
-      <div>
-        <p class="lbl">Motor</p>
-        <div class="seg" role="group" aria-label="Carga del motor" id="segCarga">
-          <button type="button" data-c="vacio" aria-pressed="true">En vacío</button>
-          <button type="button" data-c="carga" aria-pressed="false">Con carga</button>
-        </div>
-      </div>
-    </div>
     <div class="card info" id="info" aria-live="polite"></div>
     <div class="card legend">
       <p class="lbl">Cables</p>
@@ -165,7 +172,12 @@ td.e{color:var(--soft)}
       <tbody id="tb"></tbody>
     </table>
   </div>
-  <p class="note">FP y corriente son estimados por fase con lo medido en vacío (119 V, 0.514 A) y, con carga, P ≈ 74 W y Q ≈ 65 VAR. Los recorridos de los cables son aproximados, según las fotos. Para apagar: bajar el breaker del paso 2, pasar a la etapa 1 y después apagar el motor.</p>
+  <details>
+    <summary>Lista de conexiones de nuestra caja</summary>
+    <p class="note">Cada cable del modelo, de dónde sale y a dónde llega. Sirve para revisar con el multímetro en continuidad, con todo desenchufado. <span id="chk" class="ok"></span></p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Cable</th><th>Desde</th><th>Hasta</th></tr></thead><tbody id="tbNet"></tbody></table></div>
+  </details>
+  <p class="note">FP y corriente son estimados por fase con lo medido en vacío (119 V, 0.514 A) y, con carga, P ≈ 74 W y Q ≈ 65 VAR. La LCD sigue la lógica del código: lee el PZEM cada segundo, avisa «SUBA/BAJE el breaker» por 5 s, espera 15 s antes de reconectar el paso 1 y apaga los relés si no hay lectura. Los recorridos de los cables son aproximados, según las fotos. Para apagar: bajar el breaker del paso 2, pasar a la etapa 1 y después bajar el C16.</p>
 </div></section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -177,27 +189,28 @@ const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ST = {nuevo:{c:'#00a862',t:'Nuevo'}, cambia:{c:'#d98200',t:'Cambia'}, queda:{c:'#5b6b80',t:'Se queda'}, quita:{c:'#d63b3b',t:'Se quita o falló'}, sinuso:{c:'#8f969e',t:'Sin uso'}, duda:{c:'#8f969e',t:'No se sabe'}};
 const WC = {L1:'#1f5fbf', L2:'#c62828', L3:'#26282c', N:'#f4f4f4', PE:'#2e9d3e', ctl:'#ff8c1a', gnd:'#4a4f57', dat:'#8e44ad', i2c:'#13a3a3', usb:'#3b3f46', ct:'#6b6f76', jk:'#1b1c1f', lead:'#6a6d73'};
-const LC = [WC.L1, WC.L2, WC.L3];
+const WN = {L1:'L1', L2:'L2', L3:'L3', N:'Neutro', PE:'Tierra', ctl:'Señal (+)', gnd:'GND (−)', dat:'PZEM ↔ placa', i2c:'LCD', usb:'USB 5 V', ct:'Cable de la dona', jk:'Cable de 4 hilos', lead:'Patita del capacitor'};
+const LN = ['L1', 'L2', 'L3'];
 
 const INFO = {
   caja:{e:{t:'Caja impresa',st:'queda',d:'La caja y el panel de atrás.'}, n:{t:'Caja impresa',st:'queda',d:'Se reutiliza tal cual. Los 6 capacitores nuevos caben en la bandeja de la izquierda.'}},
   toma3:{e:{t:'Toma trifásica',st:'queda',d:'L1, L2, L3 y tierra. No trae neutro.'}, n:{t:'Toma trifásica',st:'queda',d:'Igual: L1, L2, L3 y tierra, 208 V entre líneas. El neutro sale de la toma normal.'}},
-  brk:{e:{t:'Breaker C16 de 3 polos',st:'queda',d:'Protección general.'}, n:{t:'Breaker C16 de 3 polos',st:'queda',d:'Sin cambios: protege las 3 líneas.'}},
-  pzem:{e:{t:'PZEM 1 y su dona en L1',st:'queda',d:'Medía L1. En la caja no había neutro para el voltaje.'}, n:{t:'PZEM y dona en L1',st:'cambia',d:'La dona se queda en L1, antes de la derivación: mide motor y capacitores juntos. El voltaje va de L1 (con fusible de 1 A) al neutro de la toma normal. Datos por J4 (GPIO16/17) y 5 V por J3.'}},
+  brk:{e:{t:'Breaker C16 de 3 polos',st:'queda',d:'Protección general.'}, n:{t:'Breaker C16 de 3 polos',st:'queda',d:'Protección general: si se baja, se apaga todo (motor y capacitores). Toque la palanca azul para subirlo o bajarlo.'}},
+  pzem:{e:{t:'PZEM 1 y su dona en L1',st:'queda',d:'Medía L1. En la caja no había neutro para el voltaje.'}, n:{t:'PZEM y dona en L1',st:'cambia',d:'La dona se queda en L1, antes de la derivación: mide motor y capacitores juntos. El voltaje va de L1 (con fusible de 1 A) al neutro de la toma normal. Datos por J4 (GPIO16/17) y 5 V por J3. Sin AC en sus bornes no responde: la LCD dice SIN LECTURA.'}},
   pzem2:{e:{t:'PZEM 2 y su dona en L2',st:'quita',d:'No respondía. Los valores del sensor 2 se inventaron a partir del sensor 1.'}, n:{st:'quita',d:'No se usa: queda de repuesto. Con un PZEM en L1 basta.',none:1}},
-  bornera:{e:{t:'Bornera de derivación',st:'queda',d:'De aquí salían el motor y los relés.'}, n:{t:'Bornera de derivación',st:'queda',d:'De aquí salen el motor, el paso 1 (relés) y el paso 2 (breaker).'}},
+  bornera:{e:{t:'Bornera de derivación',st:'queda',d:'De aquí salían el motor y los relés.'}, n:{t:'Bornera de derivación',st:'queda',d:'De aquí salen el motor, el paso 1 (relés), el paso 2 (breaker) y el voltaje del PZEM.'}},
   ssr:{e:{t:'3 relés SSR-25 DA',st:'queda',d:'Uno por línea, manejados por el ESP32 desde J5, J6 y J7. Conectaban un solo banco: solo 2 estados, con o sin capacitores.'}, n:{t:'Paso 1: los mismos 3 relés',st:'queda',d:'Uno por fase: J5 → GPIO26 (L1), J6 → GPIO27 (L2), J7 → GPIO14 (L3). Encienden en las etapas 2 y 3. Peor caso al abrir ≈ 420 V; aguantan ≈ 537 V. El 4.º relé queda de repuesto.'}},
   caps:{e:{t:'3 capacitores de 25 µF',st:'quita',d:'Demasiado grandes: ≈ 134 VAR por fase cuando el motor en vacío pide ≈ 60. El FP se vuelve capacitivo (≈ 0.16). Se guardan para la prueba con foco.'}, n:{t:'Paso 1: 3 × 4.5 µF',st:'nuevo',d:'CBB61 de 450 VAC, en estrella con el punto común suelto. Cada uno con su fusible de 1 A y una resistencia de 100 kΩ en paralelo.'}},
   caps2:{e:{st:'nuevo',d:'No tenían un segundo paso.',none:1}, n:{t:'Paso 2: 3 × 6 µF',st:'nuevo',d:'CBB61 de 450 VAC, en estrella con su propio punto común suelto. En la etapa 3 suman 10.5 µF por fase.'}},
-  brk2:{e:{st:'nuevo',d:'No tenían.',none:1}, n:{t:'Breaker de 3 polos del paso 2',st:'nuevo',d:'Se sube a mano cuando la LCD dice «SUBA el breaker» (etapa 3). Para apagar: bajarlo primero, luego etapa 1 y después el motor.'}},
+  brk2:{e:{st:'nuevo',d:'No tenían.',none:1}, n:{t:'Breaker de 3 polos del paso 2',st:'nuevo',d:'Hace de interruptor del paso 2: no protege, conecta los 3 × 6 µF. Súbalo cuando la LCD dice «SUBA el breaker» (etapa 3). Toque la palanca azul para subirlo o bajarlo.'}},
   fus:{e:{st:'nuevo',d:'No tenían fusibles, solo el breaker.',none:1}, n:{t:'Fusibles de 1 A',st:'nuevo',d:'Portafusibles con cable: uno antes de cada capacitor (6) y uno en el voltaje del PZEM.'}},
   res:{e:{st:'nuevo',d:'No tenían: los capacitores quedaban cargados.',none:1}, n:{t:'Resistencias de 100 kΩ 1 W',st:'nuevo',d:'Una en paralelo con cada capacitor para descargarlo. El código espera 15 s antes de volver a conectar un paso.'}},
   star:{e:{t:'Punto común',st:'duda',d:'No se sabe si los conectaron en estrella o en delta.'}, n:{t:'Punto común suelto',st:'nuevo',d:'Los 3 capacitores de cada paso se unen entre sí y nada más: no van al neutro ni a tierra.'}},
   placa:{e:{t:'Placa del grupo anterior',st:'queda',d:'ESP32, 2 TRIAC con MOC y borneras, con 120 V cerca del control.'}, n:{t:'Placa del grupo anterior',st:'queda',d:'Solo como tarjeta de 5 V: zócalos del ESP32, J3/J4 al PZEM y J5–J7 a los relés. Antes: limpiar el hollín y medir que no haya corto entre VIN y GND.'}},
-  esp:{e:{t:'ESP32 (el de ellos)',st:'quita',d:'Ya no está, ni su código.'}, n:{t:'ESP32 NodeMcu-32 nuevo',st:'nuevo',d:'30 pines, en los mismos zócalos (VIN en el 1.er agujero del zócalo B, lado de J3/J4). El botón BOOT cambia la etapa. Se alimenta con un cargador USB de 5 V.'}},
+  esp:{e:{t:'ESP32 (el de ellos)',st:'quita',d:'Ya no está, ni su código.'}, n:{t:'ESP32 NodeMcu-32 nuevo',st:'nuevo',d:'30 pines, en los mismos zócalos (VIN en el 1.er agujero del zócalo B, lado de J3/J4). El botón BOOT cambia la etapa. Se alimenta con un cargador USB de 5 V de la toma normal, así que sigue prendido aunque se baje el C16.'}},
   triac:{e:{t:'2 TRIAC con MOC',st:'sinuso',d:'Nunca dispararon: el LED del MOC tenía 100 kΩ (0.02 mA en vez de 15 mA). La compuerta con 1 Ω y el snubber de 100 pF también estaban mal.'}, n:{t:'TRIAC y MOC',st:'sinuso',d:'Se quedan soldados pero sin uso: los relés hacen ese trabajo.'}},
   barr:{e:{t:'Barreras con 120 V',st:'quita',d:'L1 y L2 entraban a J1/J2, junto al ESP32 y sin separación. Ahí están las zonas quemadas.'}, n:{t:'Barreras J1/J2 y J12/J13',st:'sinuso',d:'Sin cables: nada de 120 V en la placa.'}},
-  lcd:{e:{st:'nuevo',d:'No tenían pantalla.',none:1}, n:{t:'LCD 16×2 I2C',st:'nuevo',d:'Arriba: etapa y FP. Abajo: V, I y P de L1. SDA y SCL soldados por debajo al zócalo A (agujeros 11 y 14); VCC y GND en J3.'}},
+  lcd:{e:{st:'nuevo',d:'No tenían pantalla.',none:1}, n:{t:'LCD 16×2 I2C',st:'nuevo',d:'Arriba: etapa y FP. Abajo: V, I y P de L1 o el aviso del breaker. SDA y SCL soldados por debajo al zócalo A (agujeros 11 y 14); VCC y GND en J3.'}},
   toman:{e:{st:'nuevo',d:'No había neutro.',none:1}, n:{t:'Toma normal de 120 V',st:'nuevo',d:'Su neutro va al borne N del PZEM y ahí se enchufa el cargador del ESP32. Su fase no se usa (aislarla). Antes, medir: neutro–tierra ≈ 0 V y neutro–L1 ≈ 119 V.'}},
   motor:{e:{t:'Motor trifásico',st:'queda',d:'Motor del laboratorio.'}, n:{t:'Motor YBP90-6Y5 · 150 W',st:'queda',d:'Medido en vacío: 0.514 A en las 3 líneas y 204–207 V entre fases. FP ≈ 0.20 en vacío y ≈ 0.75 con carga (estimado).'}}
 };
@@ -205,6 +218,7 @@ const INFO = {
 const ROWS = [
   ['Control','ESP32 en la placa (ya no está)','ESP32 NodeMcu-32 nuevo en los mismos zócalos'],
   ['Relés','3 SSR y un solo banco: 2 estados','Los mismos 3 SSR (paso 1) + breaker de 3 polos a mano (paso 2): 3 etapas'],
+  ['Breakers','Solo el C16 general','C16 general + breaker de 3 polos que hace de interruptor del paso 2'],
   ['Capacitores','3 × 25 µF: el FP queda capacitivo','3 × 4.5 µF + 3 × 6 µF, en estrella con el punto común suelto'],
   ['Neutro','No había','Neutro de una toma normal, solo para el PZEM'],
   ['Descarga','No había','100 kΩ 1 W por capacitor y 15 s de espera'],
@@ -216,18 +230,40 @@ const ROWS = [
 $('#tb').innerHTML = ROWS.map(r => `<tr><td>${esc(r[0])}</td><td class="e" data-l="Ellos">${esc(r[1])}</td><td data-l="Nosotros">${esc(r[2])}</td></tr>`).join('');
 $('#legSt').innerHTML = ['nuevo','cambia','queda','quita','sinuso'].map(k => `<li><span class="dot" style="background:${ST[k].c}"></span>${ST[k].t}</li>`).join('');
 
+/* nombre legible de cada borne */
+function TN(k){
+  let m;
+  if ((m = k.match(/^brk\.(in|out)\.(\d)$/))) return `Breaker C16, ${m[1] === 'in' ? 'entrada' : 'salida'} ${LN[m[2]]}`;
+  if ((m = k.match(/^brk2\.(in|out)\.(\d)$/))) return `Breaker del paso 2, ${m[1] === 'in' ? 'entrada' : 'salida'} ${LN[m[2]]}`;
+  if ((m = k.match(/^born\.(\d)$/))) return `Bornera ${LN[m[1]]}`;
+  if ((m = k.match(/^ssr\.(\d)\.(\d)$/))) return `Relé de ${LN[m[1]]}, borne ${['', '1', '2', '3 (+)', '4 (−)'][m[2]]}`;
+  if ((m = k.match(/^c1\.(\d)\.([AB])$/))) return `4.5 µF de ${LN[m[1]]}, ${m[2] === 'A' ? 'lado de la línea' : 'lado del punto común'}`;
+  if ((m = k.match(/^c2\.(\d)\.([AB])$/))) return `6 µF de ${LN[m[1]]}, ${m[2] === 'A' ? 'lado de la línea' : 'lado del punto común'}`;
+  if ((m = k.match(/^c25\.(\d)\.([AB])$/))) return `25 µF de ${LN[m[1]]}, ${m[2] === 'A' ? 'lado de la línea' : 'lado del punto común'}`;
+  if ((m = k.match(/^f1\.(\d)\.([ab])$/))) return `Fusible del paso 1 (${LN[m[1]]}), ${m[2] === 'a' ? 'entrada' : 'salida'}`;
+  if ((m = k.match(/^f2\.(\d)\.([ab])$/))) return `Fusible del paso 2 (${LN[m[1]]}), ${m[2] === 'a' ? 'entrada' : 'salida'}`;
+  return ({'born.PE':'Bornera tierra', 'fpz.a':'Fusible del PZEM, entrada', 'fpz.b':'Fusible del PZEM, salida', star1:'Punto común del paso 1', star2:'Punto común del paso 2', starE:'Punto común (¿estrella o delta?)',
+    'pz.CT1':'PZEM, borne de la dona', 'pz.CT2':'PZEM, borne de la dona', 'pz.N':'PZEM, borne N', 'pz.L':'PZEM, borne L', 'pz.5V':'PZEM, 5V y GND', 'pz.TX':'PZEM, TX y RX',
+    'pz2.CT1':'PZEM 2, borne de la dona', 'pz2.CT2':'PZEM 2, borne de la dona', 'pz2.TX':'PZEM 2, TX y RX', dona1a:'Dona en L1', dona1b:'Dona en L1', dona2a:'Dona en L2', dona2b:'Dona en L2',
+    J3:'J3 (VIN y GND)', J4:'J4 (RX2 y TX2)', J11:'J11 (GPIO4 y GPIO2)', 'J5+':'J5, GPIO26', 'J6+':'J6, GPIO27', 'J7+':'J7, GPIO14', 'J5-':'J5, GND', 'J6-':'J6, GND', 'J7-':'J7, GND',
+    J1:'Barrera J1 de la placa', J2:'Barrera J2 de la placa', zA11:'Zócalo A, agujero 11 (GPIO21 = SDA)', zA14:'Zócalo A, agujero 14 (GPIO22 = SCL)', usb:'USB del ESP32',
+    'lcd.SDA':'LCD, SDA', 'lcd.SCL':'LCD, SCL', 'lcd.PWR':'LCD, VCC y GND', toma3:'Toma trifásica', entrada:'Entrada al panel (cable de 4 hilos)', entradaPE:'Tierra del cable de 4 hilos',
+    motJ:'Empalme del cable del motor', mot:'Motor', 'tn.N':'Neutro de la toma normal', 'tn.usb':'Cargador USB (toma normal)'})[k] || k;
+}
+
 /* ---------- estimación del FP por fase ---------- */
 const VF = 119, WW = 2 * Math.PI * 60;
 const BASE = {vacio:{P:12.2, Q:59.9}, carga:{P:74, Q:65}};
 function calc(m, uF){ const q = BASE[m].Q - VF * VF * WW * uF * 1e-6; const S = Math.hypot(BASE[m].P, q); return {fp:BASE[m].P / S, i:S / VF, P:BASE[m].P, cap:q < 0}; }
+const f2 = n => n.toFixed(2), fW = p => p < 99.95 ? p.toFixed(1) + 'W' : Math.round(p) + 'W';
 
 function main(){
-  if (typeof THREE === 'undefined' || !THREE.OrbitControls || !THREE.CSS2DRenderer) { $('#loading').textContent = 'No se pudo cargar el visor 3D. Revise la conexión y recargue.'; return; }
+  if (typeof THREE === 'undefined' || !THREE.OrbitControls || !THREE.CSS2DRenderer) { $('#loading').textContent = 'No se pudo cargar el visor 3D. Revise la conexión a internet y recargue.'; return; }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const viewsEl = $('#views');
-  const cam = new THREE.PerspectiveCamera(38, 1.5, 0.5, 700);
+  const cam = new THREE.PerspectiveCamera(38, 1.5, 0.05, 900);
   const controls = new THREE.OrbitControls(cam, viewsEl);
-  controls.enableDamping = true; controls.dampingFactor = .08; controls.minDistance = 12; controls.maxDistance = 190; controls.maxPolarAngle = Math.PI * .495;
+  controls.enableDamping = true; controls.dampingFactor = .08; controls.minDistance = 2.5; controls.maxDistance = 220; controls.maxPolarAngle = Math.PI * .495; controls.zoomSpeed = 1.2;
   let touched = false, tween = null, preset = 'general';
   controls.addEventListener('start', () => { touched = true; tween = null; });
 
@@ -244,7 +280,7 @@ function main(){
   function build(kind){
     const E = kind === 'ellos';
     const S = new THREE.Scene();
-    const parts = {}, flows = [], leds = [], tags = [];
+    const parts = {}, flows = [], leds = [], tags = [], minis = [], net = [], pickW = [], TP = {};
     let cur = S;
     S.add(new THREE.HemisphereLight(0xffffff, 0x8a8f80, .78));
     const dl = new THREE.DirectionalLight(0xffffff, .72); dl.position.set(28, 70, 40); dl.castShadow = true;
@@ -256,11 +292,14 @@ function main(){
     const box = (w, h, d, c, x, y, z, o = {}) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c, o)); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; cur.add(m); return m; };
     const cyl = (r, h, c, x, y, z, o = {}) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, o.r2 ?? r, h, o.seg || 20), M(c, o)); m.position.set(x, y, z); if (o.rx) m.rotation.x = o.rx; if (o.rz) m.rotation.z = o.rz; m.castShadow = true; m.receiveShadow = true; cur.add(m); return m; };
     const plane = (w, h, t, x, y, z, rot) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map:t})); m.position.set(x, y, z); if (rot) m.rotation.set(...rot); m.userData.keep = 1; cur.add(m); return m; };
+    const tp = (k, p) => { TP[k] = p; };
     const dotGeo = {}, dotMat = {m:'#ffd60a', p1:'#ffd60a', p2:'#ffd60a', c1:'#ffffff', d:'#e7c6ff'};
-    function wire(pts, c, r, key){
+    function wire(from, to, via, line, r, key){
+      if (!TP[from] || !TP[to]) throw new Error('Borne sin definir: ' + (TP[from] ? to : from));
+      const pts = [TP[from], ...via, TP[to]];
       const cv = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), false, 'centripetal');
-      const m = new THREE.Mesh(new THREE.TubeGeometry(cv, Math.max(30, pts.length * 16), r, 8, false), M(c, {rough:.45}));
-      m.castShadow = true; S.add(m);
+      const m = new THREE.Mesh(new THREE.TubeGeometry(cv, Math.max(30, pts.length * 16), r, 8, false), M(WC[line], {rough:.45}));
+      m.castShadow = true; m.userData.w = {from, to, line}; S.add(m); pickW.push(m); net.push({from, to, line, cv});
       if (key){
         const len = cv.getLength(), n = Math.max(2, Math.round(len / 3.4)), rr = +(r + .12).toFixed(2);
         dotGeo[rr] = dotGeo[rr] || new THREE.SphereGeometry(rr, 10, 8);
@@ -268,20 +307,51 @@ function main(){
         for (let i = 0; i < n; i++){ const d = new THREE.Mesh(dotGeo[rr], mat); g.add(d); dots.push(d); d.position.copy(cv.getPointAt(i / n)); }
         S.add(g); flows.push({cv, key, len, n, dots, g, t:Math.random()});
       }
-      return m;
     }
     P('fus'); const fusG = cur;
     function fuse(a, b){
-      const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), len = d.length(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+      const A = new THREE.Vector3(...TP[a]), B = new THREE.Vector3(...TP[b]), d = B.clone().sub(A), len = d.length(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
       const m = new THREE.Mesh(new THREE.CylinderGeometry(.44, .44, len, 16), M('#1a1a1a', {})); m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.copy(q); m.castShadow = true; fusG.add(m);
       const r = new THREE.Mesh(new THREE.CylinderGeometry(.47, .47, len * .2, 16), M('#c8ccd0', {metal:.6})); r.position.copy(m.position); r.quaternion.copy(q); fusG.add(r);
+      mini('1 A', null, [m.position.x, m.position.y + .8, m.position.z]);
     }
     function tag(text, id, p, lo){
       const st = INFO[id][E ? 'e' : 'n'].st, el = document.createElement('button');
       el.type = 'button'; el.className = lo ? 'tag lo' : 'tag'; el.dataset.id = id; el.innerHTML = `<i style="background:${ST[st].c}"></i>${esc(text)}`;
       el.addEventListener('pointerdown', e => e.stopPropagation());
-      el.addEventListener('click', e => { e.stopPropagation(); select(id); });
+      el.addEventListener('click', e => { e.stopPropagation(); selectPart(id); });
       const o = new THREE.CSS2DObject(el); o.position.set(...p); S.add(o); tags.push(el);
+    }
+    function mini(text, k, p){
+      const el = document.createElement('button'); el.type = 'button'; el.className = 'tag mini far'; el.textContent = text;
+      el.addEventListener('pointerdown', e => e.stopPropagation());
+      if (k) el.addEventListener('click', e => { e.stopPropagation(); selectTerm(kind, k); });
+      const pos = p || [TP[k][0], TP[k][1] + .75, TP[k][2]];
+      const o = new THREE.CSS2DObject(el); o.position.set(...pos); S.add(o); minis.push({o, el});
+    }
+
+    /* ---- bornes ---- */
+    const BX = -.8, BZ = [-5.3, -3.9, -2.5, -1.1], BT = [-7.8, -6, -4.2], BT2 = [7.7, 9.5, 11.3], SSRZ = [-3.2, 1.6, 6.4], CAPZ = [-5, 0, 5];
+    BT.forEach((x, i) => { tp('brk.in.' + i, [x, 20.6, -6.2]); tp('brk.out.' + i, [x, 11.4, -6.2]); });
+    BZ.slice(0, 3).forEach((z, i) => tp('born.' + i, [BX, 2.6, z])); tp('born.PE', [BX, 2.6, BZ[3]]);
+    SSRZ.forEach((z, k) => { tp(`ssr.${k}.1`, [5.1, 3.9, z - 1.1]); tp(`ssr.${k}.2`, [5.1, 3.9, z + 1.1]); tp(`ssr.${k}.3`, [9.9, 3.95, z - 1.1]); tp(`ssr.${k}.4`, [9.9, 3.95, z + 1.1]); });
+    tp('pz.CT1', [-1.6, 3.75, -9.3]); tp('pz.CT2', [-.6, 3.75, -9.3]); tp('pz.N', [.4, 3.75, -9.3]); tp('pz.L', [1.4, 3.75, -9.3]); tp('pz.5V', [3.1, 3.4, -7.1]); tp('pz.TX', [3.7, 3.4, -7.1]);
+    tp('dona1a', [4.3, 15.4, -8.1]); tp('dona1b', [4.3, 15, -8.5]);
+    tp('J3', [15.9, 2.2, -3.8]); tp('J4', [15.9, 2.2, 2.2]); tp('J11', [17.9, 2.1, 5]); tp('J1', [30.5, 2.3, -5.4]); tp('J2', [30.5, 2.3, -4.4]);
+    [-3, -1, 1].forEach((z, i) => { tp(`J${5 + i}+`, [22.9, 2.1, z]); tp(`J${5 + i}-`, [24.1, 2.1, z]); });
+    tp('toma3', [-24, 5, -16.2]); tp('entrada', [-6, 23.5, -10.8]); tp('entradaPE', [-6, 3, -13.2]); tp('motJ', [-.4, 2.8, 1.8]); tp('mot', [-15, 3.2, 14]);
+    if (E){
+      [-5.5, 0, 5.5].forEach((z, k) => { tp(`c25.${k}.A`, [-9.8, 11.9, z]); tp(`c25.${k}.B`, [-8.2, 11.9, z]); }); tp('starE', [-8, 13.3, 8.4]);
+      tp('pz2.CT1', [6.4, 3.75, -9.3]); tp('pz2.CT2', [7.4, 3.75, -9.3]); tp('pz2.TX', [11.4, 3.4, -7.1]); tp('dona2a', [9.8, 15.4, -8.1]); tp('dona2b', [9.8, 15, -8.5]);
+    } else {
+      BT2.forEach((x, i) => { tp('brk2.in.' + i, [x, 20.6, -6.2]); tp('brk2.out.' + i, [x, 11.4, -6.2]); });
+      CAPZ.forEach((z, k) => {
+        tp(`c1.${k}.A`, [-11, 6.9, z - .9]); tp(`c1.${k}.B`, [-11, 6.9, z + .9]); tp(`c2.${k}.A`, [-7, 7.5, z - .9]); tp(`c2.${k}.B`, [-7, 7.5, z + .9]);
+        const za = SSRZ[k] - 1.1; tp(`f1.${k}.a`, [1.4, 3.5, za]); tp(`f1.${k}.b`, [3.6, 3.5, za]); tp(`f2.${k}.a`, [3.4, 8.4, z - .9]); tp(`f2.${k}.b`, [1, 8.4, z - .9]);
+      });
+      tp('star1', [-12.4, 9.4, 8.2]); tp('star2', [-6, 10.2, 8.4]); tp('fpz.a', [-1.8, 4.4, -6.4]); tp('fpz.b', [-1.8, 4.4, -8.6]);
+      tp('tn.N', [21.5, 3.6, -15.9]); tp('tn.usb', [26.5, 3.4, -15.6]); tp('usb', [15.95, 2.15, -.73]);
+      tp('lcd.SDA', [7.6, 4.6, 11.1]); tp('lcd.SCL', [7.9, 4.6, 11.1]); tp('lcd.PWR', [8.2, 4.6, 11.1]); tp('zA11', [19.4, .7, -2]); tp('zA14', [20.2, .7, -2]);
     }
 
     /* ---- caja ---- */
@@ -295,14 +365,15 @@ function main(){
     for (const [x, y] of [[-6, 23.5], [3, 23.5], [8.5, 23.5], [-3.5, 3.4]]) cyl(.75, .1, '#141414', x, y, -10.97, {rx:Math.PI / 2});
     cyl(.75, .1, '#141414', 1.5, 3, 11.02, {rx:Math.PI / 2});
 
-    function breaker(x, up, lines){
+    function breaker(x, up, lines, tog){
       box(5.4, 8.5, 6.5, '#f4f4f1', x, 16, -7.6); box(5.4, 4.6, 1, '#ecece8', x, 16, -3.85);
       plane(4.6, 1.4, tx(lines, {bg:'#ecece8', fg:'#1d3f8f', fs:30}), x, 17.4, -3.33);
       box(4.8, 1.8, .2, '#3a3d42', x, 15.3, -3.3);
       for (const dx of [-1.8, 0, 1.8]){ cyl(.38, .3, '#c9ccd0', x + dx, 20.4, -6.2, {metal:.6}); cyl(.38, .3, '#c9ccd0', x + dx, 11.6, -6.2, {metal:.6}); }
-      return box(4.6, .8, 1.2, '#2f6fd6', x, up ? 15.8 : 14.8, -2.8);
+      const h = box(4.6, .9, 1.4, '#2f6fd6', x, up ? 15.8 : 14.8, -2.8); h.userData.toggle = tog; return h;
     }
-    P('brk'); breaker(-6, true, ['CHNT NB1-63', 'C16']);
+    P('brk'); const h1 = breaker(-6, true, ['CHNT NB1-63', 'C16'], 'c16');
+    BT.forEach((x, i) => { mini(LN[i], 'brk.in.' + i); mini(LN[i], 'brk.out.' + i, [x, 10.7, -6.2]); });
     function dona(x){ box(3.6, 4.2, 3.4, '#1d1e21', x, 16.5, -8.8); box(1.9, 4.26, 1.9, '#030303', x, 16.5, -8.8); box(.8, 1.6, 3.6, '#2c2d30', x + 2, 16.5, -8.8); }
     function pzemB(x){
       box(7.3, 1.8, 3, '#3f9f78', x, 1.7, -8.3); box(4.4, .9, 1, '#1f6fbf', x - 1.1, 3.05, -9.3);
@@ -311,25 +382,28 @@ function main(){
       plane(3.2, 1.1, tx(['PZEM-004T'], {bg:'#3f9f78', fg:'#fff', fs:40}), x + 1.4, 2.61, -8.2, [-Math.PI / 2, 0, 0]);
     }
     P('pzem'); dona(3); pzemB(1);
-    if (E){ P('pzem2'); dona(8.5); pzemB(9); }
+    mini('CT', 'pz.CT1'); mini('CT', 'pz.CT2'); mini('N', 'pz.N'); mini('L', 'pz.L'); mini('5V·GND', 'pz.5V', [2.6, 4.2, -6.6]); mini('TX·RX', 'pz.TX', [4.4, 4.2, -6.6]); mini('dona L1', 'dona1a', [3, 19.2, -7]);
+    if (E){ P('pzem2'); dona(8.5); pzemB(9); mini('dona L2', 'dona2a', [8.5, 19.2, -7]); mini('TX·RX', 'pz2.TX', [11.6, 4.2, -6.6]); }
     let h2 = null;
-    if (!E){ P('brk2'); box(7, 3.5, .7, '#a4a9ae', 9.5, 16, -10.65, {metal:.5}); h2 = breaker(9.5, false, ['3 polos', 'paso 2']); }
+    if (!E){
+      P('brk2'); box(7, 3.5, .7, '#a4a9ae', 9.5, 16, -10.65, {metal:.5}); h2 = breaker(9.5, false, ['3 polos', 'paso 2'], 'b2');
+      BT2.forEach((x, i) => { mini(LN[i], 'brk2.in.' + i); mini(LN[i], 'brk2.out.' + i, [x, 10.7, -6.2]); });
+    }
 
-    const BX = -.8, BZ = [-5.3, -3.9, -2.5, -1.1], BT = [-7.8, -6, -4.2], BT2 = [7.7, 9.5, 11.3];
     P('bornera'); box(2.2, 1.6, 6.2, '#1d1e21', BX, 1.6, -3.2); BZ.forEach(z => cyl(.36, .22, '#c9ccd0', BX, 2.5, z, {metal:.6}));
+    [0, 1, 2].forEach(i => mini(LN[i], 'born.' + i, [BX - 1.5, 3.2, BZ[i]])); mini('T', 'born.PE', [BX - 1.5, 3.2, BZ[3]]);
 
-    const SSRZ = [-3.2, 1.6, 6.4];
     P('ssr');
-    SSRZ.forEach(z => {
+    SSRZ.forEach((z, k) => {
       box(6.2, .4, 4.4, '#b6babe', 7.5, 1, z, {metal:.5}); box(6, 2.4, 4.2, '#f6f6f3', 7.5, 2.4, z);
       plane(3.4, 1.4, SSRT, 7.5, 3.61, z - .1, [-Math.PI / 2, 0, 0]);
       for (const [dx, dz] of [[-2.4, -1.1], [-2.4, 1.1], [2.4, -1.1], [2.4, 1.1]]) cyl(.38, .25, '#c9ccd0', 7.5 + dx, 3.72, z + dz, {metal:.6});
       const l = new THREE.Mesh(new THREE.SphereGeometry(.26, 12, 8), new THREE.MeshStandardMaterial({color:'#5a1010', emissive:'#000000'}));
       l.position.set(7.5, 3.7, z + 1.4); l.userData.keep = 1; l.userData.led = 1; cur.add(l); leds.push(l);
+      mini('1', `ssr.${k}.1`); mini('2', `ssr.${k}.2`); mini('3 +', `ssr.${k}.3`); mini('4 −', `ssr.${k}.4`); mini('SSR ' + LN[k], null, [7.5, 4.5, z]);
     });
 
     /* ---- capacitores ---- */
-    const CAPZ = [-5, 0, 5];
     if (E){
       P('caps');
       [-5.5, 0, 5.5].forEach(z => {
@@ -340,12 +414,13 @@ function main(){
       P('star'); cyl(.16, 1.2, '#f39c12', -8, 13.8, 8.4, {r2:.5});
     } else {
       P('caps');
-      CAPZ.forEach(z => { box(2.2, 4.4, 3.6, '#1c1c1e', -11, 4.52, z); plane(3.2, 2.2, tx(['4.5 µF', '450 V'], {bg:'#1c1c1e', fg:'#fff', fs:36}), -9.89, 4.6, z, [0, Math.PI / 2, 0]); });
+      CAPZ.forEach((z, k) => { box(2.2, 4.4, 3.6, '#1c1c1e', -11, 4.52, z); plane(3.2, 2.2, tx(['4.5 µF', '450 V'], {bg:'#1c1c1e', fg:'#fff', fs:36}), -9.89, 4.6, z, [0, Math.PI / 2, 0]); mini('4.5 µF ' + LN[k], null, [-11, 8.2, z]); });
       P('caps2');
-      CAPZ.forEach(z => { box(2.6, 5, 4, '#1c1c1e', -7, 4.82, z); plane(3.4, 2.4, tx(['6 µF', '450 V'], {bg:'#1c1c1e', fg:'#fff', fs:38}), -5.69, 4.9, z, [0, Math.PI / 2, 0]); });
+      CAPZ.forEach((z, k) => { box(2.6, 5, 4, '#1c1c1e', -7, 4.82, z); plane(3.4, 2.4, tx(['6 µF', '450 V'], {bg:'#1c1c1e', fg:'#fff', fs:38}), -5.69, 4.9, z, [0, Math.PI / 2, 0]); mini('6 µF ' + LN[k], null, [-7, 8.8, z]); });
       P('res');
       CAPZ.forEach(z => { cyl(.24, 1.7, '#5b8fd0', -11, 7.0, z, {rx:Math.PI / 2}); cyl(.24, 1.7, '#5b8fd0', -7, 7.6, z, {rx:Math.PI / 2}); });
       P('star'); cyl(.16, 1.2, '#f39c12', -12.4, 9.8, 8.4, {r2:.5}); cyl(.16, 1.2, '#f39c12', -6.0, 10.6, 8.6, {r2:.5});
+      mini('común P1', 'star1', [-12.4, 10.8, 8.4]); mini('común P2', 'star2', [-6, 11.6, 8.6]);
     }
 
     /* ---- placa ---- */
@@ -356,6 +431,8 @@ function main(){
     for (const [x, z, w] of [[16.1, -3.8, 1], [16.1, 2.2, 1], [18, 5, 1.6], [23.5, -3, 1.6], [23.5, -1, 1.6], [23.5, 1, 1.6]]) box(w === 1 ? 1 : 1.6, 1, w === 1 ? 1.6 : 1, '#2fa84f', x, 1.48, z);
     for (const [x, z] of [[25, -5.5], [27.6, -2.6], [25, 5.5], [28.4, 4.6], [20.8, 3.4]]) cyl(.17, 1.1, '#4f86c6', x, 1.15, z, {rz:Math.PI / 2});
     for (const [x, z] of [[26.8, -5.2], [29, -.2], [27, 5.8], [28.4, 1.8]]) box(.9, .6, .4, '#c0392b', x, 1.3, z);
+    mini('J3 5V·GND', 'J3', [15.2, 2.8, -4.6]); mini('J4 RX·TX', 'J4', [15.2, 2.8, 2.9]); mini('J11', 'J11', [18, 2.6, 5.9]);
+    mini('J5 GPIO26', 'J5+', [23.5, 2.7, -3.5]); mini('J6 GPIO27', 'J6+', [23.5, 2.7, -1.5]); mini('J7 GPIO14', 'J7+', [23.5, 2.7, .5]);
     P('esp');
     box(5.2, .16, 2.8, '#1c1c1c', 18.6, 1.95, -.73); box(1.8, .3, 1.6, '#c0c4c8', 20, 2.18, -.73, {metal:.7});
     box(.6, .3, .8, '#c0c4c8', 16.2, 2.15, -.73, {metal:.7}); box(.4, .2, .4, '#333', 17.2, 2.12, -1.8); box(.4, .2, .4, '#333', 17.2, 2.12, .35);
@@ -365,6 +442,7 @@ function main(){
     P('barr');
     for (const z of [-3.4, 3.4]){ box(1.5, 1.2, 5.2, '#151515', 30.5, 1.58, z); for (let k = -2; k <= 2; k++) cyl(.3, .2, '#c9ccd0', 30.5, 2.25, z + k, {metal:.6}); }
     for (const [x, z, r] of [[27.6, -3.6, 1.3], [24.6, -4.4, .8], [29.2, 2.6, .9]]){ const m = new THREE.Mesh(new THREE.CircleGeometry(r, 20), new THREE.MeshBasicMaterial({color:'#3a2612', transparent:true, opacity:.75})); m.rotation.x = -Math.PI / 2; m.position.set(x, .99, z); m.userData.keep = 1; cur.add(m); }
+    mini('J1·J2', 'J1', [31.4, 2.9, -3.4]); mini('J12·J13', null, [31.4, 2.9, 3.4]);
 
     /* ---- afuera: tomas y motor ---- */
     P('toma3');
@@ -373,90 +451,83 @@ function main(){
     box(15, .6, 11, '#a9b0b6', -20, .3, 19); box(1.4, 2.6, 8, '#a9b0b6', -24, 1.9, 19); box(1.4, 2.6, 8, '#a9b0b6', -16, 1.9, 19);
     cyl(6, 13, '#b9c0c6', -20, 6.8, 19, {rz:Math.PI / 2, seg:40}); cyl(6.2, 1, '#aeb5bb', -26.3, 6.8, 19, {rz:Math.PI / 2, seg:40}); cyl(6.2, 1, '#aeb5bb', -13.7, 6.8, 19, {rz:Math.PI / 2, seg:40});
     for (const [dy, dz] of [[4.6, 4.6], [4.6, -4.6], [-4.6, 4.6], [-4.6, -4.6]]) cyl(.2, 14.4, '#d5d9dc', -20, 6.8 + dy, 19 + dz, {rz:Math.PI / 2, metal:.6});
-    cyl(.9, .1, '#2a2a2a', -26.85, 6.8, 19, {rz:Math.PI / 2}); cyl(.55, 2, '#c0c4c8', -12.3, 6.8, 19, {rz:Math.PI / 2, metal:.7});
-    cyl(.6, 1, '#222', -15, 3.2, 14.2, {rx:Math.PI / 2});
+    cyl(.9, .1, '#2a2a2a', -26.85, 6.8, 19, {rz:Math.PI / 2}); cyl(.6, 1, '#222', -15, 3.2, 14.2, {rx:Math.PI / 2});
+    const shaft = new THREE.Group(); shaft.position.set(-12.2, 6.8, 19); cur.add(shaft);
+    { const keep = cur; cur = shaft; cyl(.55, 2.2, '#c0c4c8', 0, 0, 0, {rz:Math.PI / 2, metal:.7}); box(1.6, .3, .35, '#d63b3b', .2, .55, 0); cur = keep; }
 
     let lcdCv = null, lcdTx = null;
     if (!E){
       P('toman');
       box(11, 2.4, 4.6, '#f4f4f2', 24, 1.2, -17); box(1.2, .05, .5, '#333', 21.5, 2.43, -17); box(1.2, .05, .5, '#333', 26.5, 2.43, -17);
       box(2.2, 2.4, 2, '#222', 21.5, 3.6, -17); box(2.6, 2.6, 2.6, '#f2f2f2', 26.5, 3.7, -17);
+      mini('N', 'tn.N', [21.5, 5.3, -17]); mini('USB 5 V', 'tn.usb', [26.5, 5.5, -17]);
       P('lcd');
       box(8, 3.6, .16, '#2e7d32', 5, 3.2, 11.08); box(7.1, 2.5, .4, '#111', 5, 3.2, 11.36);
       lcdCv = document.createElement('canvas'); lcdCv.width = 512; lcdCv.height = 128; lcdTx = new THREE.CanvasTexture(lcdCv);
       plane(6.4, 1.6, lcdTx, 5, 3.2, 11.57);
+      mini('SDA (11)', 'zA11', [19.4, 2.9, -2.9]); mini('SCL (14)', 'zA14', [20.9, 2.9, -2.9]); mini('USB', 'usb', [15.6, 2.9, -.73]);
     }
 
-    /* ---- cables: entrada y breaker ---- */
-    wire([[-24, 5, -16.2], [-21, 1, -14.4], [-12, .7, -15], [-6.5, 1.6, -14], [-6, 3, -13.2], [-6, 13, -13.2], [-6, 23.5, -13.2], [-6, 23.5, -10.8]], WC.jk, .55, 'm');
-    for (let i = 0; i < 3; i++) wire([[-6 + (i - 1) * .5, 23.5, -10.6], [BT[i], 22.4, -7.4], [BT[i], 20.6, -6.2]], LC[i], .2, 'm');
-    wire([[-6, 3, -13.2], [-3.5, 3.4, -12.9], [-3.5, 3.4, -10.6], [-2.2, 3.4, -4], [BX, 2.6, BZ[3]]], WC.PE, .2);
-    wire([[BT[0], 11.4, -6.2], [BT[0], 10.2, -7.3], [.4, 10, -7.6], [.7, 19.6, -8], [1.9, 21.6, -8.8], [3, 19.8, -8.8], [3, 16.5, -8.8], [3, 13, -8.8], [2.2, 8, -8.2], [-.4, 4.6, -6.2], [BX, 2.6, BZ[0]]], WC.L1, .2, 'm');
-    if (E) wire([[BT[1], 11.4, -6.2], [BT[1], 9.4, -6.6], [6, 9.4, -7.4], [6.2, 19.6, -8], [7.4, 21.6, -8.8], [8.5, 19.8, -8.8], [8.5, 16.5, -8.8], [8.5, 13, -8.8], [6.2, 7.2, -7.4], [1.4, 4.4, -4.6], [BX, 2.6, BZ[1]]], WC.L2, .2, 'm');
-    else wire([[BT[1], 11.4, -6.2], [BT[1], 8.4, -6.1], [-2.6, 4.6, -4.6], [BX, 2.6, BZ[1]]], WC.L2, .2, 'm');
-    wire([[BT[2], 11.4, -6.2], [BT[2], 7.6, -5.6], [-2, 4.2, -3], [BX, 2.6, BZ[2]]], WC.L3, .2, 'm');
-    wire([[4.3, 15.4, -8.1], [4.8, 9, -8.6], [1.2, 5.4, -9.9], [-1.6, 3.75, -9.3]], WC.ct, .09);
-    wire([[4.3, 15, -8.5], [5.1, 9, -9], [1.6, 5.6, -10.2], [-.6, 3.75, -9.3]], WC.ct, .09);
+    /* ---- cables ---- */
+    wire('toma3', 'entrada', [[-21, 1, -14.4], [-12, .7, -15], [-6.5, 1.6, -14], [-6, 3, -13.2], [-6, 13, -13.2], [-6, 23.5, -13.2]], 'jk', .55, 'm');
+    for (let i = 0; i < 3; i++) wire('entrada', `brk.in.${i}`, [[-6 + (i - 1) * .5, 23.5, -10.4], [BT[i], 22.4, -7.4]], LN[i], .2, 'm');
+    wire('entradaPE', 'born.PE', [[-3.5, 3.4, -12.9], [-3.5, 3.4, -10.6], [-2.2, 3.4, -4]], 'PE', .2);
+    wire('brk.out.0', 'born.0', [[BT[0], 10.2, -7.3], [.4, 10, -7.6], [.7, 19.6, -8], [1.9, 21.6, -8.8], [3, 19.8, -8.8], [3, 16.5, -8.8], [3, 13, -8.8], [2.2, 8, -8.2], [-.4, 4.6, -6.2]], 'L1', .2, 'm');
+    if (E) wire('brk.out.1', 'born.1', [[BT[1], 9.4, -6.6], [6, 9.4, -7.4], [6.2, 19.6, -8], [7.4, 21.6, -8.8], [8.5, 19.8, -8.8], [8.5, 16.5, -8.8], [8.5, 13, -8.8], [6.2, 7.2, -7.4], [1.4, 4.4, -4.6]], 'L2', .2, 'm');
+    else wire('brk.out.1', 'born.1', [[BT[1], 8.4, -6.1], [-2.6, 4.6, -4.6]], 'L2', .2, 'm');
+    wire('brk.out.2', 'born.2', [[BT[2], 7.6, -5.6], [-2, 4.2, -3]], 'L3', .2, 'm');
+    wire('dona1a', 'pz.CT1', [[4.8, 9, -8.6], [1.2, 5.4, -9.9]], 'ct', .09);
+    wire('dona1b', 'pz.CT2', [[5.1, 9, -9], [1.6, 5.6, -10.2]], 'ct', .09);
     if (E){
-      wire([[9.8, 15.4, -8.1], [10.3, 9, -8.6], [8.2, 5.4, -9.9], [6.4, 3.75, -9.3]], WC.ct, .09);
-      wire([[9.8, 15, -8.5], [10.6, 9, -9], [8.6, 5.6, -10.2], [7.4, 3.75, -9.3]], WC.ct, .09);
+      wire('dona2a', 'pz2.CT1', [[10.3, 9, -8.6], [8.2, 5.4, -9.9]], 'ct', .09);
+      wire('dona2b', 'pz2.CT2', [[10.6, 9, -9], [8.6, 5.6, -10.2]], 'ct', .09);
     }
+    for (let i = 0; i < 3; i++) wire(`born.${i}`, 'motJ', [[-.3, 3.4, BZ[i] + 1.2]], LN[i], .2, 'm');
+    wire('born.PE', 'motJ', [[-.3, 3.4, BZ[3] + 1.2]], 'PE', .2);
+    wire('motJ', 'mot', [[.6, 2, 6.5], [1.5, 3, 10.2], [1.5, 3, 11.6], [.4, .7, 14.2], [-6, .7, 14.8], [-11, .8, 14.6], [-14.2, 2.6, 14.4]], 'jk', .5, 'm');
 
-    /* ---- motor ---- */
-    for (let i = 0; i < 4; i++) wire([[BX, 2.6, BZ[i]], [-.3, 3.4, BZ[i] + 1.2], [-.4, 3, 1.6]], i < 3 ? LC[i] : WC.PE, .2, i < 3 ? 'm' : null);
-    wire([[-.4, 2.8, 1.8], [.6, 2, 6.5], [1.5, 3, 10.2], [1.5, 3, 11.6], [.4, .7, 14.2], [-6, .7, 14.8], [-11, .8, 14.6], [-14.2, 2.6, 14.4], [-15, 3.2, 14]], WC.jk, .5, 'm');
-
-    /* ---- paso 1: relés ---- */
-    SSRZ.forEach((zs, i) => {
+    SSRZ.forEach((zs, k) => {
       const za = zs - 1.1, zb = zs + 1.1;
       if (E){
-        wire([[BX, 2.6, BZ[i]], [1.5, 4.4, (BZ[i] + za) / 2], [4.4, 4, za], [5.1, 3.9, za]], LC[i], .2, 'p1');
-        const tz = [-5.5, 0, 5.5][i];
-        wire([[5.1, 3.9, zb], [4, 6.2, zb], [-3, 11.5, (zb + tz) / 2], [-8.6, 13, tz], [-9.8, 11.9, tz]], LC[i], .2, 'p1');
-        wire([[-8.2, 11.9, tz], [-8.2, 12.9, tz + 1], [-8, 13.3, 8.4]], WC.lead, .13, 'p1');
+        const tz = [-5.5, 0, 5.5][k];
+        wire(`born.${k}`, `ssr.${k}.1`, [[1.5, 4.4, (BZ[k] + za) / 2], [4.4, 4, za]], LN[k], .2, 'p1');
+        wire(`ssr.${k}.2`, `c25.${k}.A`, [[4, 6.2, zb], [-3, 11.5, (zb + tz) / 2], [-8.6, 13, tz]], LN[k], .2, 'p1');
+        wire(`c25.${k}.B`, 'starE', [[-8.2, 12.9, tz + 1]], 'lead', .13, 'p1');
       } else {
-        wire([[BX, 2.6, BZ[i]], [.4, 4.6, (BZ[i] + za) / 2], [1.4, 3.5, za]], LC[i], .2, 'p1');
-        fuse([1.4, 3.5, za], [3.6, 3.5, za]);
-        wire([[3.6, 3.5, za], [4.5, 3.9, za], [5.1, 3.9, za]], LC[i], .2, 'p1');
-        const tz = CAPZ[i] - .9;
-        wire([[5.1, 3.9, zb], [4, 5.8, zb], [-2, 9, (zb + tz) / 2], [-6.5, 10, tz], [-10.6, 8.6, tz], [-11, 6.9, tz]], LC[i], .2, 'p1');
-        wire([[-11, 6.9, CAPZ[i] + .9], [-11.5, 8.6, CAPZ[i] + 1.6], [-12.4, 9.4, 8.2]], WC.lead, .13, 'p1');
+        const tz = CAPZ[k] - .9;
+        wire(`born.${k}`, `f1.${k}.a`, [[.4, 4.6, (BZ[k] + za) / 2]], LN[k], .2, 'p1');
+        fuse(`f1.${k}.a`, `f1.${k}.b`);
+        wire(`f1.${k}.b`, `ssr.${k}.1`, [[4.5, 3.9, za]], LN[k], .2, 'p1');
+        wire(`ssr.${k}.2`, `c1.${k}.A`, [[4, 5.8, zb], [-2, 9, (zb + tz) / 2], [-6.5, 10, tz], [-10.6, 8.6, tz]], LN[k], .2, 'p1');
+        wire(`c1.${k}.B`, 'star1', [[-11.5, 8.6, CAPZ[k] + 1.6]], 'lead', .13, 'p1');
       }
+      const zj = [-3, -1, 1][k];
+      wire(`J${5 + k}+`, `ssr.${k}.3`, [[20.5, 4.4, zj], [14.8, 5.6, (zj + za) / 2], [11.4, 5, za]], 'ctl', .12, 'c1');
+      wire(`J${5 + k}-`, `ssr.${k}.4`, [[21.6, 4.8, zj + .25], [14.8, 5.2, (zj + zb) / 2 + .3], [11.4, 4.8, zb]], 'gnd', .12);
     });
-    /* control J5, J6, J7 → relés */
-    SSRZ.forEach((zs, i) => {
-      const zj = [-3, -1, 1][i], zp = zs - 1.1, zn = zs + 1.1;
-      wire([[22.9, 2.1, zj], [20.5, 4.4, zj], [14.8, 5.6, (zj + zp) / 2], [11.4, 5, zp], [9.9, 3.95, zp]], WC.ctl, .12, 'c1');
-      wire([[24.1, 2.1, zj], [21.6, 4.8, zj + .25], [14.8, 5.2, (zj + zn) / 2 + .3], [11.4, 4.8, zn], [9.9, 3.95, zn]], WC.gnd, .12);
-    });
-    /* PZEM ↔ placa */
-    wire([[3.1, 3.4, -7.1], [5.6, 7, -6.6], [13.6, 7, -4.8], [15.3, 3.2, -4.1], [15.9, 2.2, -3.8]], WC.dat, .13, 'd');
-    wire([[3.7, 3.4, -7.1], [6.2, 6.6, -6.2], [13.6, 6.6, -1.2], [15.3, 3.2, 1.8], [15.9, 2.2, 2.2]], WC.dat, .13, 'd');
-
+    wire('pz.5V', 'J3', [[5.6, 7, -6.6], [13.6, 7, -4.8], [15.3, 3.2, -4.1]], 'dat', .13, 'd');
+    wire('pz.TX', 'J4', [[6.2, 6.6, -6.2], [13.6, 6.6, -1.2], [15.3, 3.2, 1.8]], 'dat', .13, 'd');
     if (E){
-      wire([[11.4, 3.4, -7.1], [12.6, 6.6, -6], [14.8, 5.8, 2], [17.2, 2.8, 4.6], [17.9, 2.1, 5]], WC.dat, .13);
-      wire([[BX, 2.6, BZ[0]], [3, 7.5, -5.6], [14, 7.5, -5.8], [24, 4.5, -6.2], [29.6, 2.6, -5.4], [30.5, 2.3, -5.4]], WC.L1, .2);
-      wire([[BX, 2.6, BZ[1]], [3, 7.9, -4.4], [14, 7.9, -4.6], [24, 4.8, -4.8], [29.6, 2.6, -4.4], [30.5, 2.3, -4.4]], WC.L2, .2);
+      wire('pz2.TX', 'J11', [[12.6, 6.6, -6], [14.8, 5.8, 2], [17.2, 2.8, 4.6]], 'dat', .13);
+      wire('born.0', 'J1', [[3, 7.5, -5.6], [14, 7.5, -5.8], [24, 4.5, -6.2], [29.6, 2.6, -5.4]], 'L1', .2);
+      wire('born.1', 'J2', [[3, 7.9, -4.4], [14, 7.9, -4.6], [24, 4.8, -4.8], [29.6, 2.6, -4.4]], 'L2', .2);
     } else {
-      /* paso 2: breaker manual */
       for (let i = 0; i < 3; i++){
         const x = BT2[i], tz = CAPZ[i] - .9;
-        wire([[BX, 2.6, BZ[i]], [2.4, 5.2, -6.4 + i * .15], [12.2, 5.8, -7.6], [12.6 + i * .45, 12, -8.2], [12.6 + i * .45, 21.8, -8.2], [x, 22.4, -7.2], [x, 20.6, -6.2]], LC[i], .2, 'p2');
-        wire([[x, 11.4, -6.2], [x, 9.6, -5.6], [(x + 3.4) / 2, 8.6, (-5.6 + tz) / 2], [3.4, 8.4, tz]], LC[i], .2, 'p2');
-        fuse([3.4, 8.4, tz], [1, 8.4, tz]);
-        wire([[1, 8.4, tz], [-3.6, 8.2, tz], [-6.2, 8, tz], [-7, 7.5, tz]], LC[i], .2, 'p2');
-        wire([[-7, 7.5, CAPZ[i] + .9], [-6.6, 9.4, CAPZ[i] + 1.6], [-6, 10.2, 8.4]], WC.lead, .13, 'p2');
+        wire(`born.${i}`, `brk2.in.${i}`, [[2.4, 5.2, -6.4 + i * .15], [12.2, 5.8, -7.6], [12.6 + i * .45, 12, -8.2], [12.6 + i * .45, 21.8, -8.2], [x, 22.4, -7.2]], LN[i], .2, 'p2');
+        wire(`brk2.out.${i}`, `f2.${i}.a`, [[x, 9.6, -5.6], [(x + 3.4) / 2, 8.6, (-5.6 + tz) / 2]], LN[i], .2, 'p2');
+        fuse(`f2.${i}.a`, `f2.${i}.b`);
+        wire(`f2.${i}.b`, `c2.${i}.A`, [[-3.6, 8.2, tz], [-6.2, 8, tz]], LN[i], .2, 'p2');
+        wire(`c2.${i}.B`, 'star2', [[-6.6, 9.4, CAPZ[i] + 1.6]], 'lead', .13, 'p2');
       }
-      /* PZEM: L1 con fusible y neutro de la toma normal */
-      wire([[BX, 2.6, BZ[0]], [-1.6, 4, -5.8], [-1.8, 4.4, -6.4]], WC.L1, .16);
-      fuse([-1.8, 4.4, -6.4], [-1.8, 4.4, -8.6]);
-      wire([[-1.8, 4.4, -8.6], [-.4, 4.9, -10], [1.4, 3.75, -9.3]], WC.L1, .16);
-      wire([[21.5, 3.6, -15.9], [18, 1, -13.5], [14.6, 5.8, -10.4], [11.6, 6, -10.3], [3.4, 5, -10.3], [.4, 3.75, -9.3]], WC.N, .2);
-      wire([[26.5, 3.4, -15.6], [25, 1.2, -12], [17, 1, -6], [15.1, 1.6, -.73], [15.95, 2.15, -.73]], WC.usb, .16);
-      /* LCD */
-      wire([[7.6, 4.6, 11.1], [10.5, 6.4, 11.6], [14.6, 5.2, 9.6], [15, .6, 4], [18, .55, -1], [19.4, .7, -2]], WC.i2c, .12);
-      wire([[7.9, 4.6, 11.1], [10.8, 6.6, 11.4], [14.9, 5.4, 9.2], [15.3, .6, 3.6], [18.6, .55, -1.2], [20.2, .7, -2]], WC.i2c, .12);
-      wire([[8.2, 4.6, 11.1], [11.2, 6.9, 11.2], [14.8, 5.6, 6], [15.2, 3.4, -2.6], [15.9, 2.3, -3.8]], WC.i2c, .12);
+      wire('born.0', 'fpz.a', [[-1.6, 4, -5.8]], 'L1', .16);
+      fuse('fpz.a', 'fpz.b');
+      wire('fpz.b', 'pz.L', [[-.4, 4.9, -10]], 'L1', .16);
+      wire('tn.N', 'pz.N', [[18, 1, -13.5], [14.6, 5.8, -10.4], [11.6, 6, -10.3], [3.4, 5, -10.3]], 'N', .2);
+      wire('tn.usb', 'usb', [[25, 1.2, -12], [17, 1, -6], [15.1, 1.6, -.73]], 'usb', .16);
+      wire('lcd.SDA', 'zA11', [[10.5, 6.4, 11.6], [14.6, 5.2, 9.6], [15, .6, 4], [18, .55, -1]], 'i2c', .12);
+      wire('lcd.SCL', 'zA14', [[10.8, 6.6, 11.4], [14.9, 5.4, 9.2], [15.3, .6, 3.6], [18.6, .55, -1.2]], 'i2c', .12);
+      wire('lcd.PWR', 'J3', [[11.2, 6.9, 11.2], [14.8, 5.6, 6], [15.2, 3.4, -2.6]], 'i2c', .12);
     }
 
     /* ---- etiquetas ---- */
@@ -474,7 +545,8 @@ function main(){
 
     const pick = [];
     for (const id in parts) parts[id].traverse(m => { if (m.isMesh){ m.userData.part = id; m.userData.c0 = m.material.color.getHex(); pick.push(m); } });
-    return {S, parts, pick, flows, leds, tags, h2, h2y:14.8, lcdCv, lcdTx, active:{m:true, p1:false, p2:false, c1:false, d:true}};
+    pickW.forEach(m => { m.userData.c0 = m.material.color.getHex(); });
+    return {S, parts, pick, pickW, flows, leds, tags, minis, net, TP, h1, h2, h1y:15.8, h2y:14.8, shaft, spin:0, lcdCv, lcdTx, active:{m:true, p1:false, p2:false, c1:false, d:true}};
   }
 
   const V = [['ellos', $('#v0')], ['nos', $('#v1')]].map(([kind, el]) => {
@@ -484,43 +556,78 @@ function main(){
     const css = new THREE.CSS2DRenderer(); css.domElement.className = 'css2d'; el.appendChild(css.domElement);
     return Object.assign(build(kind), {kind, el, r, css, w:1, h:1});
   });
+  const VK = {ellos:V[0], nos:V[1]};
 
-  /* ---------- estado ---------- */
-  const state = {modo:'comp', etapa:1, carga:'vacio', rel:false, ssr:false, brkUp:false, msg:null, sel:null, flow:true, stc:false};
-  let tm = null;
-  function led(m, on){ m.material.emissive.set(on ? '#ff2a2a' : '#000000'); m.material.color.set(on ? '#ff4d4d' : '#5a1010'); }
+  /* ---------- estado y lógica del código (nosotros) ---------- */
+  const state = {modo:'comp', c16:true, b2:false, rel:false, carga:'vacio', sel:null, selW:null, selT:null, flow:true, stc:false, warn:false};
+  const ctl = {etapa:1, on1:false, tOff:-1e9, aviso:'', tAv:-1e9, fallas:0, tRead:-1e9, rd:null};
+  function leer(){ const r = calc(state.carga, (ctl.on1 ? 4.5 : 0) + (state.b2 ? 6 : 0)); return {V:VF, I:r.i, P:r.P, FP:r.fp}; }
+  function cambiarEtapa(e){
+    const ant = ctl.etapa; ctl.etapa = e;
+    if (e === 3){ ctl.aviso = 'SUBA el breaker'; ctl.tAv = performance.now(); }
+    else if (ant === 3){ ctl.aviso = 'BAJE el breaker'; ctl.tAv = performance.now(); }
+    sync();
+  }
+  function tick(now){
+    if (now - ctl.tRead >= 1000){ ctl.tRead = now; if (state.c16){ ctl.fallas = 0; ctl.rd = leer(); } else if (ctl.fallas < 255) ctl.fallas++; }
+    const sinL = ctl.fallas >= 3, motOff = !sinL && ctl.rd && ctl.rd.P < 3, quiere = ctl.etapa >= 2, bloq = sinL || motOff;
+    if ((!quiere || bloq) && ctl.on1){ ctl.on1 = false; ctl.tOff = now; }
+    else if (quiere && !bloq && !ctl.on1 && now - ctl.tOff >= 15000) ctl.on1 = true;
+    const ok = !sinL && ctl.rd, e = ctl.etapa, falta = (quiere && !ctl.on1) ? Math.max(0, 15000 - (now - ctl.tOff)) : 0;
+    let l1, l2;
+    if (falta > 0 && !(sinL || motOff)) l1 = `E${e} espere ${Math.ceil(falta / 1000)}s`;
+    else if (sinL) l1 = `E${e} SIN LECTURA`;
+    else if (!ok) l1 = `Etapa ${e}`;
+    else if (motOff) l1 = `E${e} MOTOR APAGADO`;
+    else l1 = `Etapa ${e} FP${f2(ctl.rd.FP)}`;
+    if (now - ctl.tAv < 5000) l2 = ctl.aviso;
+    else if (ok) l2 = `${Math.round(ctl.rd.V)}V ${f2(ctl.rd.I)}A ${fW(ctl.rd.P)}`;
+    else if (sinL) l2 = 'Revisar PZEM';
+    else l2 = 'Leyendo PZEM...';
+    return [l1, l2];
+  }
+  let lastL = '';
   function lcd(l1, l2){
+    const key = l1 + '|' + l2; if (key === lastL) return; lastL = key;
     $('#lcd1').textContent = l1.padEnd(16, ' '); $('#lcd2').textContent = l2.padEnd(16, ' ');
-    const N = V[1]; if (!N.lcdCv) return;
-    const g = N.lcdCv.getContext('2d'); g.fillStyle = '#1f4fd1'; g.fillRect(0, 0, 512, 128); g.fillStyle = '#eaf2ff'; g.font = 'bold 50px ui-monospace, Menlo, Consolas, monospace'; g.textBaseline = 'middle';
+    const N = VK.nos, g = N.lcdCv.getContext('2d');
+    g.fillStyle = '#1f4fd1'; g.fillRect(0, 0, 512, 128); g.fillStyle = '#eaf2ff'; g.font = 'bold 50px ui-monospace, Menlo, Consolas, monospace'; g.textBaseline = 'middle';
     g.fillText(l1, 14, 36); g.fillText(l2, 14, 96); N.lcdTx.needsUpdate = true;
   }
-  const f2 = n => n.toFixed(2), fW = p => p < 100 ? p.toFixed(1) + 'W' : Math.round(p) + 'W';
-  function upd(){
-    const [Ev, Nv] = V;
+  let lastRo = '';
+  function readouts(){
+    const E = VK.ellos, N = VK.nos;
+    E.active.m = E.active.d = state.c16; E.active.p1 = state.c16 && state.rel; E.active.c1 = state.rel; E.h1y = state.c16 ? 15.8 : 14.8;
+    N.active.m = N.active.d = state.c16; N.active.p1 = state.c16 && ctl.on1; N.active.c1 = ctl.on1; N.active.p2 = state.c16 && state.b2; N.h1y = state.c16 ? 15.8 : 14.8; N.h2y = state.b2 ? 15.8 : 14.8;
     const re = calc(state.carga, state.rel ? 25 : 0);
-    Ev.active.p1 = Ev.active.c1 = state.rel; Ev.leds.forEach(l => led(l, state.rel));
-    $('#ro0').innerHTML = `<b>${state.rel ? 'Con 3 × 25 µF' : 'Sin capacitores'}</b>: FP ≈ ${f2(re.fp)}${re.cap ? ' capacitivo' : ''} · ${f2(re.i)} A<small>Sin pantalla. Solo 2 estados${state.rel ? '; 25 µF se pasa de lo que pide el motor' : ''}.</small>`;
-    const uF = (state.ssr ? 4.5 : 0) + (state.brkUp ? 6 : 0), rn = calc(state.carga, uF);
-    Nv.active.p1 = Nv.active.c1 = state.ssr; Nv.active.p2 = state.brkUp; Nv.leds.forEach(l => led(l, state.ssr)); Nv.h2y = state.brkUp ? 15.8 : 14.8;
-    if (state.msg) lcd(state.msg, `${VF}V ${f2(rn.i)}A ${fW(rn.P)}`);
-    else lcd(`Etapa ${state.etapa} FP${f2(rn.fp)}`, `${VF}V ${f2(rn.i)}A ${fW(rn.P)}`);
-    $('#ro1s').textContent = `Paso 1: ${state.ssr ? 'SÍ' : 'NO'} · Paso 2: ${state.brkUp ? 'SÍ' : 'NO'} · ${uF} µF por fase · estimado`;
-    document.querySelectorAll('#segEt button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.e === state.etapa));
-    document.querySelectorAll('#segRel button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.r === '1') === state.rel));
-    document.querySelectorAll('#segCarga button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === state.carga));
+    const r0 = state.c16 ? `<b>${state.rel ? 'Con 3 × 25 µF' : 'Sin capacitores'}</b>: FP ≈ ${f2(re.fp)}${re.cap ? ' capacitivo' : ''} · ${f2(re.i)} A<small>Sin pantalla. Solo 2 estados${state.rel ? '; 25 µF se pasa de lo que pide el motor' : ''}.</small>`
+      : `<b>Breaker C16 abajo</b>: todo apagado.<small>Sin pantalla. Solo 2 estados.</small>`;
+    const uF = (state.c16 && ctl.on1 ? 4.5 : 0) + (state.c16 && state.b2 ? 6 : 0);
+    let s = `Relés del paso 1: ${ctl.on1 ? 'SÍ' : 'NO'} · Breaker del paso 2: ${state.b2 ? 'ARRIBA' : 'ABAJO'} · ${uF} µF por fase`;
+    let w = '';
+    if (!state.c16 && state.warn) w = 'Se bajó el C16 con capacitores conectados. Orden para apagar: breaker del paso 2 abajo → etapa 1 → C16 abajo.';
+    else if (!state.c16) w = 'C16 abajo: motor y capacitores sin tensión. El ESP32 sigue prendido por el USB.';
+    else if (ctl.etapa === 3 && !state.b2) w = 'Suba el breaker del paso 2: toque su palanca azul.';
+    else if (ctl.etapa < 3 && state.b2) w = 'Baje el breaker del paso 2.';
+    const key = r0 + s + w + state.c16 + state.b2 + state.rel + state.carga + ctl.etapa + ctl.on1;
+    if (key === lastRo) return; lastRo = key;
+    $('#ro0').innerHTML = r0; $('#ro1s').textContent = s; $('#ro1w').textContent = w; $('#ro1w').hidden = !w;
+    E.leds.forEach(l => led(l, state.rel)); N.leds.forEach(l => led(l, ctl.on1));
   }
-  function setEtapa(e){
-    if (e === state.etapa) return;
-    const prev = state.etapa; state.etapa = e; state.ssr = e >= 2; clearTimeout(tm);
-    if (e === 3){ state.msg = 'SUBA el breaker'; tm = setTimeout(() => { state.brkUp = true; state.msg = null; upd(); }, 1500); }
-    else if (prev === 3 || state.brkUp){ state.msg = 'BAJE el breaker'; tm = setTimeout(() => { state.brkUp = false; state.msg = null; upd(); }, 1500); }
-    else state.msg = null;
-    upd();
+  function led(m, on){ m.material.emissive.set(on ? '#ff2a2a' : '#000000'); m.material.color.set(on ? '#ff4d4d' : '#5a1010'); }
+  function sync(){
+    const pr = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', fn(b)));
+    pr('#segEt button', b => +b.dataset.e === ctl.etapa); pr('#segB2 button', b => (b.dataset.b === '1') === state.b2); pr('#segB1 button', b => (b.dataset.b === '1') === state.c16);
+    pr('#segRel button', b => (b.dataset.r === '1') === state.rel); pr('#segCarga button', b => b.dataset.c === state.carga);
+    ctl.tRead = -1e9; lastRo = '';
   }
-  $('#segEt').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setEtapa(+b.dataset.e); });
-  $('#segRel').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ state.rel = b.dataset.r === '1'; upd(); } });
-  $('#segCarga').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ state.carga = b.dataset.c; upd(); } });
+  function setC16(on){ if (!on && (state.b2 || ctl.on1)) state.warn = true; if (on) state.warn = false; state.c16 = on; sync(); }
+  function setB2(on){ state.b2 = on; sync(); }
+  $('#segEt').addEventListener('click', e => { const b = e.target.closest('button'); if (b && +b.dataset.e !== ctl.etapa) cambiarEtapa(+b.dataset.e); });
+  $('#segB2').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setB2(b.dataset.b === '1'); });
+  $('#segB1').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setC16(b.dataset.b === '1'); });
+  $('#segRel').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ state.rel = b.dataset.r === '1'; sync(); } });
+  $('#segCarga').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ state.carga = b.dataset.c; sync(); } });
 
   /* ---------- selección e info ---------- */
   function side(o, who){
@@ -528,17 +635,28 @@ function main(){
     if (o.none) return `<div><b>${who}</b><p>${esc(o.d)}</p></div>`;
     return `<div><b>${who}</b><span class="chip" style="background:${ST[o.st].c}">${ST[o.st].t}</span><p>${esc(o.d)}</p></div>`;
   }
+  const BTN = '<button type="button" class="btn" id="bZoom">Acercar</button>';
   function info(){
-    const el = $('#info'), id = state.sel;
+    const el = $('#info');
+    if (state.selW){
+      const w = state.selW.m.userData.w;
+      el.innerHTML = `<h3>Cable: ${esc(WN[w.line])}</h3><p><b>Desde:</b> ${esc(TN(w.from))}</p><p><b>Hasta:</b> ${esc(TN(w.to))}</p>${BTN}`; return;
+    }
+    if (state.selT){
+      const {kind, k} = state.selT, v = VK[kind], lst = v.net.filter(n => n.from === k || n.to === k).map(n => `<li><span class="dot" style="background:${WC[n.line]};outline:1px solid #8888"></span> ${esc(WN[n.line])} → ${esc(TN(n.from === k ? n.to : n.from))}</li>`);
+      el.innerHTML = `<h3>${esc(TN(k))}</h3><p>${kind === 'ellos' ? 'Ellos' : 'Nosotros'} · cables en este borne:</p><ul>${lst.join('') || '<li>Ninguno</li>'}</ul>${BTN}`; return;
+    }
+    const id = state.sel;
     if (!id){
       const txt = state.modo === 'comp' ? 'Izquierda: como lo hicieron. Derecha: como lo haremos. Las dos vistas se mueven juntas y al tocar una pieza se marca en las dos.'
         : state.modo === 'ellos' ? 'Un solo banco de 25 µF con 3 relés, 2 PZEM (uno fallaba), 120 V en la placa y sin pantalla, fusibles ni descarga.'
-        : 'Paso 1 con los 3 relés, paso 2 con un breaker a mano, un PZEM con neutro de la toma normal, LCD y fusibles. Cambie la etapa para ver por dónde pasa la corriente.';
-      el.innerHTML = `<h3>Toque una pieza</h3><p>${esc(txt)}</p>`; return;
+        : 'Paso 1 con los 3 relés, paso 2 con un breaker a mano, un PZEM con neutro de la toma normal, LCD y fusibles.';
+      el.innerHTML = `<h3>Toque una pieza o un cable</h3><p>${esc(txt)}</p><p>Al acercarse aparecen los nombres de cada borne (L1, 3 +, J5 GPIO26…); tóquelos para ver qué cables llegan ahí.</p>`; return;
     }
     const I = INFO[id];
-    el.innerHTML = `<h3>${esc((I.n && I.n.t) || I.e.t)}</h3><div class="cmp">${side(I.e, 'Ellos')}${side(I.n, 'Nosotros')}</div>`;
+    el.innerHTML = `<h3>${esc((I.n && I.n.t) || I.e.t)}</h3><div class="cmp">${side(I.e, 'Ellos')}${side(I.n, 'Nosotros')}</div>${BTN}`;
   }
+  $('#info').addEventListener('click', e => { if (e.target.id === 'bZoom') zoomSel(); });
   function paint(){
     for (const v of V){
       for (const id in v.parts){
@@ -549,31 +667,70 @@ function main(){
           if (m.material.emissive) m.material.emissive.set(on ? '#ffc400' : '#000000');
         });
       }
+      v.pickW.forEach(m => m.material.emissive.set(state.selW && state.selW.m === m ? '#ffc400' : '#000000'));
       v.tags.forEach(t => t.classList.toggle('sel', t.dataset.id === state.sel));
     }
   }
-  function select(id){ state.sel = state.sel === id ? null : id; paint(); info(); }
-  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
+  function selectPart(id){ state.sel = state.sel === id ? null : id; state.selW = state.selT = null; paint(); info(); }
+  function selectTerm(kind, k){ state.selT = {kind, k}; state.sel = state.selW = null; paint(); info(); }
+  function selectWire(v, m){ state.selW = state.selW && state.selW.m === m ? null : {v, m}; state.sel = state.selT = null; paint(); info(); }
+
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  let down = null, lastTap = {t:0, x:0, y:0};
+  function hitAt(e){
+    const v = V.find(v => !v.el.hidden && v.el.contains(e.target)); if (!v) return null;
+    const rc = v.r.domElement.getBoundingClientRect();
+    ndc.set((e.clientX - rc.left) / rc.width * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
+    ray.setFromCamera(ndc, cam);
+    const h = ray.intersectObjects(v.pick.concat(v.pickW), false)[0];
+    return h ? {v, h} : {v, h:null};
+  }
   viewsEl.addEventListener('pointerdown', e => { down = {x:e.clientX, y:e.clientY}; });
   viewsEl.addEventListener('pointerup', e => {
     if (!down || e.target.closest('.tag')) return;
     const d = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null; if (d > 6) return;
-    const v = V.find(v => !v.el.hidden && v.el.contains(e.target)); if (!v) return;
-    const rc = v.r.domElement.getBoundingClientRect();
-    ndc.set((e.clientX - rc.left) / rc.width * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
-    ray.setFromCamera(ndc, cam);
-    const hit = ray.intersectObjects(v.pick, false)[0];
-    state.sel = hit && hit.object.userData.part !== state.sel ? hit.object.userData.part : null; paint(); info();
+    const now = performance.now(), dbl = e.pointerType !== 'mouse' && now - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30;
+    lastTap = {t:now, x:e.clientX, y:e.clientY};
+    const r = hitAt(e); if (!r) return;
+    if (dbl){ if (r.h) flyTo(r.h.point); return; }
+    if (!r.h){ state.sel = state.selW = state.selT = null; paint(); info(); return; }
+    const o = r.h.object;
+    if (o.userData.toggle === 'c16'){ setC16(!state.c16); if (state.sel !== 'brk') selectPart('brk'); return; }
+    if (o.userData.toggle === 'b2'){ setB2(!state.b2); if (state.sel !== 'brk2') selectPart('brk2'); return; }
+    if (o.userData.w) selectWire(r.v, o); else selectPart(o.userData.part);
   });
+  viewsEl.addEventListener('dblclick', e => { if (e.target.closest('.tag')) return; const r = hitAt(e); if (r && r.h) flyTo(r.h.point); });
 
-  /* ---------- vistas y cámara ---------- */
-  const PRE = {general:{o:[16, 50, 54], t:[1, 4, 3], W:76, H:52}, panel:{o:[6, 8, 28], t:[2, 14, -8], W:34, H:26}, caja:{o:[2, 60, 16], t:[1, 2, 0], W:40, H:32}, placa:{o:[2, 24, 18], t:[23.5, 1, 0], W:22, H:18}};
-  function goPreset(k, instant){
-    preset = k; const P0 = PRE[k], t = new THREE.Vector3(...P0.t), off = new THREE.Vector3(...P0.o), a = cam.aspect || 1.5, tf = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-    off.setLength(Math.max(off.length(), P0.W / (tf * a), P0.H / tf));
-    const p = t.clone().add(off);
+  /* ---------- cámara ---------- */
+  const PRE = {
+    general:{o:[16, 50, 54], t:[1, 4, 3], W:76, H:52}, breakers:{o:[4, 5, 26], t:[2, 16, -7], W:30, H:18}, reles:{o:[8, 22, 16], t:[5, 3, 1], W:22, H:16},
+    caps:{o:[-2, 20, 20], t:[-9, 6, 1], W:20, H:16}, pzem:{o:[6, 12, 16], t:[1.5, 5, -8], W:16, H:12}, placa:{o:[2, 24, 18], t:[23.5, 1, 0], W:20, H:16}, caja:{o:[2, 60, 16], t:[1, 2, 0], W:40, H:32}
+  };
+  const tf = () => 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+  function goTo(p, t, instant){
     if (instant || reduce){ cam.position.copy(p); controls.target.copy(t); tween = null; }
     else tween = {p0:cam.position.clone(), t0:controls.target.clone(), p1:p, t1:t, s:performance.now()};
+  }
+  function goPreset(k, instant){
+    preset = k; const P0 = PRE[k], t = new THREE.Vector3(...P0.t), off = new THREE.Vector3(...P0.o), a = cam.aspect || 1.5;
+    off.setLength(Math.max(off.length(), P0.W / (tf() * a), P0.H / tf()));
+    goTo(t.clone().add(off), t, instant);
+  }
+  function flyTo(pt){
+    touched = true;
+    const dir = cam.position.clone().sub(controls.target).normalize(), dist = Math.min(cam.position.distanceTo(controls.target), 14);
+    goTo(pt.clone().add(dir.multiplyScalar(dist)), pt.clone());
+  }
+  function zoomSel(){
+    let obj = null;
+    if (state.selW) obj = state.selW.m;
+    else if (state.selT){ const p = new THREE.Vector3(...VK[state.selT.kind].TP[state.selT.k]); return flyTo(p); }
+    else if (state.sel){ const v = V.find(v => !v.el.hidden && v.parts[state.sel]) || V.find(v => v.parts[state.sel]); obj = v && v.parts[state.sel]; }
+    if (!obj) return;
+    const b = new THREE.Box3().setFromObject(obj), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+    const need = Math.max(s.x / (tf() * cam.aspect), s.y / tf(), s.z / tf()) * 1.25 + 4;
+    const dir = cam.position.clone().sub(controls.target).normalize();
+    touched = true; goTo(c.clone().add(dir.multiplyScalar(Math.max(6, need))), c);
   }
   function resize(){
     for (const v of V){ if (v.el.hidden) continue; const w = Math.max(1, v.el.clientWidth), h = Math.max(1, v.el.clientHeight); v.r.setSize(w, h, false); v.css.setSize(w, h); v.w = w; v.h = h; v.el.classList.toggle('narrow', w < 560); }
@@ -585,20 +742,31 @@ function main(){
     document.querySelectorAll('#segVista button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === m));
     resize(); info();
   }
+  function setMax(on){
+    $('#grid').classList.toggle('max', on); document.body.classList.toggle('lock', on);
+    $('#bMax').textContent = on ? 'Achicar (Esc)' : 'Agrandar'; requestAnimationFrame(resize);
+  }
+  $('#bMax').addEventListener('click', () => setMax(!$('#grid').classList.contains('max')));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && $('#grid').classList.contains('max')) setMax(false); });
   $('#segVista').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setModo(b.dataset.v); });
-  document.querySelectorAll('.cam button').forEach(b => b.addEventListener('click', () => { touched = false; goPreset(b.dataset.p); }));
+  document.querySelectorAll('.bar button[data-p]').forEach(b => b.addEventListener('click', () => { touched = false; goPreset(b.dataset.p); }));
   $('#tLab').addEventListener('change', e => V.forEach(v => v.css.domElement.classList.toggle('off', !e.target.checked)));
   $('#tFlow').addEventListener('change', e => { state.flow = e.target.checked; });
   $('#tSt').addEventListener('change', e => { state.stc = e.target.checked; paint(); });
   const roV = new ResizeObserver(resize); roV.observe(viewsEl);
 
+  /* ---------- lista de conexiones ---------- */
+  $('#tbNet').innerHTML = VK.nos.net.map(n => `<tr><td data-l="Cable"><span class="dot" style="background:${WC[n.line]};outline:1px solid #8888"></span> ${esc(WN[n.line])}</td><td data-l="Desde">${esc(TN(n.from))}</td><td data-l="Hasta">${esc(TN(n.to))}</td></tr>`).join('');
+  window.__cajas = {V:VK, ctl, state, TN, cam};
+
   /* ---------- animación ---------- */
-  let last = performance.now(), first = true;
+  let last = performance.now(), first = true, fr = 0;
   function loop(now){
     requestAnimationFrame(loop);
-    const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
+    const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; fr++;
     if (tween){ const k = Math.max(0, Math.min(1, (now - tween.s) / 650)), e = k < .5 ? 2 * k * k : 1 - ((-2 * k + 2) ** 2) / 2; cam.position.lerpVectors(tween.p0, tween.p1, e); controls.target.lerpVectors(tween.t0, tween.t1, e); if (k >= 1) tween = null; }
     controls.update();
+    lcd(...tick(now)); readouts();
     const pulse = .35 + .25 * Math.sin(now / 220);
     for (const v of V){
       if (v.el.hidden) continue;
@@ -608,13 +776,18 @@ function main(){
         f.t = (f.t + dt * 7 / f.len) % 1;
         for (let j = 0; j < f.n; j++) f.dots[j].position.copy(f.cv.getPointAt((f.t + j / f.n) % 1));
       }
-      if (v.h2) v.h2.position.y += (v.h2y - v.h2.position.y) * Math.min(1, dt * 7);
+      v.h1.position.y += (v.h1y - v.h1.position.y) * Math.min(1, dt * 9);
+      if (v.h2) v.h2.position.y += (v.h2y - v.h2.position.y) * Math.min(1, dt * 9);
+      v.spin += ((state.c16 ? 1 : 0) - v.spin) * Math.min(1, dt * 1.5);
+      if (!reduce) v.shaft.rotation.x += v.spin * dt * 9;
+      if (fr % 6 === 0) for (const m of v.minis) m.el.classList.toggle('far', cam.position.distanceTo(m.o.position) > 26);
       if (state.sel && v.parts[state.sel]) v.parts[state.sel].traverse(m => { if (m.isMesh && m.material.emissive && !m.userData.led) m.material.emissiveIntensity = pulse; });
+      if (state.selW && state.selW.v === v) state.selW.m.material.emissiveIntensity = pulse;
       v.r.render(v.S, cam); v.css.render(v.S, cam);
     }
     if (first){ first = false; $('#loading').hidden = true; }
   }
-  setModo('comp'); upd(); info(); goPreset('general', true);
+  setModo('comp'); sync(); info(); goPreset('general', true);
   requestAnimationFrame(loop);
 }
 try { main(); } catch (err) { const l = document.querySelector('#loading'); if (l){ l.hidden = false; l.textContent = 'El visor 3D tuvo un error: ' + err.message; } }
