@@ -14,6 +14,8 @@ Proyecto de la clase de Electrónica de Potencia (UNITEC). Se reutiliza **la pla
 
 **Breaker de 3 polos del paso 2: YA LO TIENEN (2-dic-2026).** Pedido final solo con lo indispensable (L910): ESP32, 3 × 6 µF, 3 × 4.5 µF y 100 kΩ 1 W. **Sin fusibles** (decisión del grupo: el C16 protege contra cortos; los fusibles solo protegían mejor a los SSR). Sin termocontráctil, conector SPL-222, terminales ni 1 kΩ. El 3D y algunos PDF todavía muestran fusibles.
 
+**2-dic-2026: el ingeniero aprobó usar los SSR** explicados como TRIAC + optoacoplador en módulo (lámina «El relé SSR-25 DA por dentro» en la presentación). No hay que ocultarlos.
+
 **Continuidad de la placa verificada (2-dic-2026):** los 8 pares suenan (B-7→J5, B-6→J6, B-5→J7, A-2→GND de J5–J7, B-1/B-2→J3, A-6/A-7→J4) y no hay corto VIN–GND. La deducción de pines desde Proteus queda confirmada.
 
 **Compra en C&D (consultado 2-dic-2026, existencias por opción):** ESP32 NodeMcu-32 Soldada L360 (21) · CBB61 450V 4UF L80 ×3 (25) · 6UF L80 ×3 (solo 3) · 100-K 1W L40 (12) · fusible 5x20 1A ×8 L10 (hay 492) · portafusible 5x20 ×6 L15. Sin jumpers. Total L1,050 sin el breaker de 3 polos (lo consiguen aparte). Respaldo si no hay 6 µF: 3 × 5 µF (L90).
