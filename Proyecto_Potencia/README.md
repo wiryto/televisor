@@ -3,6 +3,7 @@
 Proyecto de la clase de Electrónica de Potencia (UNITEC). Un ESP32 lee el factor de potencia (FP) con un medidor PZEM-004T y conecta capacitores para mostrar **3 etapas**: FP bajo, FP medio y FP casi 1.
 
 - **Presentación:** https://claude.ai/artifact/UvPywoUbfQCB4TFqjMmYqe
+- **Modelo 3D, ellos vs nosotros:** https://claude.ai/artifact/1bg9f6mjFg1XqmWEbHjuY1 (copia en `modelo_3d/Comparacion_3D.html`, se abre en el navegador)
 - **Página de pedido (C&D Technologia):** https://claude.ai/artifact/9rwyasggqtXnH3Dx9uck19 (copia en `documentos/Pedido_CD.html`)
 
 ## Diseño actual (opción B con ESP32)
@@ -34,6 +35,7 @@ Toma normal 120 V → neutro → PZEM (borne N) · cargador USB → ESP32
 | `codigo/Correccion_FP_SSR/` | Código para ESP32 o Arduino UNO (se elige la placa en el IDE). Probado en PC con librerías simuladas; **falta cargarlo en el ESP32 real** |
 | `documentos/` | Lista de compra actual, página de pedido y la revisión de la placa anterior (foto marcada y pruebas de continuidad) |
 | `documentos/anteriores/` | Versiones anteriores del diseño (ver nota abajo) |
+| `modelo_3d/` | Modelo 3D de la caja: cómo lo hizo el grupo anterior y cómo lo haremos, con cables por color, corriente animada y las 3 etapas |
 | `diagramas/` | Dónde medir el voltaje, cómo conectar el neutro al PZEM y la placa marcada para el ESP32 |
 | `fotos/` | Motor, mediciones, caja y placa del grupo anterior |
 | `proyecto_anterior/` | Proteus del grupo anterior (.pdsprj) y el PDF de cómo lo hicieron |

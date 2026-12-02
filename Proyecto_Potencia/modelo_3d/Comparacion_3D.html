@@ -1,0 +1,622 @@
+<title>Caja en 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: comparación técnica para el grupo y el ingeniero
+   IDEA la mesa de trabajo: la misma caja real, antes y después, una al lado de la otra
+   PICTURE dos vistas 3D sincronizadas de la caja, cables por color de línea y la corriente moviéndose
+   COLOUR blanco, tinta #0b0b10, verde #00a862 (nuevo), rojo #d63b3b (se quita), ámbar #d98200 (cambia)
+   TYPE Space Grotesk 500/700 + Inter
+   LAYOUT título y selector arriba; vistas 3D a todo el ancho con panel a la derecha en laptop; apilado en teléfono */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f12);--ink:light-dark(#0b0b10,#eef0f3);--soft:light-dark(#555d6b,#a3abb7);--line:light-dark(#dfe3e8,#2a2f37);--panel:light-dark(#f4f6f8,#15181d);--stage:light-dark(#e6e9e2,#1c2025);--tagbg:light-dark(rgba(255,255,255,.94),rgba(20,23,28,.92));--ok:#00a862;--bad:#d63b3b;--chg:#d98200;--keep:#5b6b80;--off:#9aa0a6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(16px,2.4vw,32px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1400px;margin:0 auto}
+.hd{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between}
+h1{font:700 clamp(30px,4vw,44px)/1.05 "Space Grotesk",Arial,sans-serif;letter-spacing:-.02em;margin:0}
+h2{font:700 clamp(24px,3vw,32px)/1.1 "Space Grotesk",Arial,sans-serif;letter-spacing:-.01em;margin:0 0 12px}
+h3{font:700 20px/1.2 "Space Grotesk",Arial,sans-serif;margin:0 0 8px}
+.sub{color:var(--soft);margin:6px 0 0;max-width:70ch}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:600 15px "Space Grotesk",Arial,sans-serif;border:0;background:transparent;color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.cam button:focus-visible{outline:3px solid #2f6fd6;outline-offset:-3px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:1050px){.grid{grid-template-columns:minmax(0,1fr) 330px}}
+.views{position:relative;display:flex;gap:3px;height:clamp(460px,72vh,800px);border-radius:12px;overflow:hidden;background:var(--line);touch-action:none}
+.view{position:relative;flex:1 1 0;overflow:hidden;background:var(--stage)}
+.view canvas{display:block;width:100%;height:100%}
+.css2d{position:absolute;inset:0;pointer-events:none}
+.css2d.off{visibility:hidden}
+@media(max-width:720px){.views.comp{flex-direction:column;height:min(94svh,880px)}}
+.vt{position:absolute;top:10px;left:10px;z-index:3;display:flex;align-items:center;gap:8px;font:700 15px "Space Grotesk",Arial,sans-serif;background:var(--tagbg);border:1px solid var(--line);border-radius:8px;padding:5px 10px;pointer-events:none}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.ro{position:absolute;left:10px;bottom:10px;z-index:3;max-width:calc(100% - 20px);background:var(--tagbg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.35;pointer-events:none}
+.ro b{font-weight:600}
+.ro small{display:block;color:var(--soft);font-size:13px;margin-top:3px}
+.lcd{display:grid;background:#1f4fd1;color:#eaf2ff;font:600 15px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:6px 10px;border:3px solid #0d0f12;border-radius:4px;white-space:pre;letter-spacing:.03em;width:max-content;max-width:100%}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font:600 16px Inter,Arial,sans-serif;color:var(--soft);background:var(--stage);z-index:5}
+.tag{display:inline-flex;align-items:center;gap:6px;font:500 13px/1.2 Inter,Arial,sans-serif;padding:3px 8px;border-radius:6px;background:var(--tagbg);color:var(--ink);border:1px solid var(--line);pointer-events:auto;cursor:pointer;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.tag i{width:8px;height:8px;border-radius:50%;flex:none}
+.tag.sel{outline:2.5px solid #f2b705}
+.view.narrow .tag.lo:not(.sel){display:none!important}
+.tag:focus-visible{outline:3px solid #2f6fd6}
+.cam{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+.cam button,.btn{font:600 14px Inter,Arial,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:9px 13px;min-height:40px;cursor:pointer}
+.cam button:hover,.btn:hover{border-color:var(--soft)}
+.cam label{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;margin-left:4px}
+.cam input{width:18px;height:18px;accent-color:var(--ok)}
+.side{display:grid;gap:12px;align-content:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card .lbl{font:600 14px Inter,Arial,sans-serif;margin:0 0 8px;color:var(--soft)}
+.card .seg{border-width:1.5px}
+.card .seg button{padding:8px 14px;font-size:14px}
+.ctl{display:grid;gap:12px}
+.info p{margin:4px 0 0;font-size:15px}
+.cmp{display:grid;gap:10px;margin-top:6px}
+.cmp>div{border-left:3px solid var(--line);padding-left:10px}
+.chip{display:inline-block;font:600 12.5px Inter,Arial,sans-serif;color:#fff;border-radius:5px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.legend ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:6px 12px;font-size:14px}
+.legend li{display:flex;align-items:center;gap:8px}
+.sw{width:22px;height:6px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.25)}
+.legend hr{border:0;border-top:1px solid var(--line);margin:10px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 14px Inter,Arial,sans-serif;color:var(--soft)}
+td:first-child{font-weight:600;white-space:nowrap}
+td.e{color:var(--soft)}
+.note{color:var(--soft);font-size:14px;margin-top:10px;max-width:90ch}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:600;color:var(--soft)}.stack td:first-child{display:block;font-size:16px}.stack td:first-child::before{content:none}}
+</style>
+
+<header class="band"><div class="wrap hd">
+  <div>
+    <h1>La caja en 3D: ellos y nosotros</h1>
+    <p class="sub">Gire arrastrando, acerque con la rueda o pellizcando. Toque una pieza o una etiqueta para ver qué es y qué cambia.</p>
+  </div>
+  <div class="seg" role="group" aria-label="Qué mostrar" id="segVista">
+    <button type="button" data-v="ellos" aria-pressed="false">Ellos</button>
+    <button type="button" data-v="nos" aria-pressed="false">Nosotros</button>
+    <button type="button" data-v="comp" aria-pressed="true">Comparar</button>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap grid">
+  <section aria-label="Modelo 3D">
+    <div class="views comp" id="views">
+      <div class="view" id="v0">
+        <div class="vt"><i class="dot" style="background:var(--bad)"></i>Ellos · como lo hicieron</div>
+        <div class="ro" id="ro0"></div>
+      </div>
+      <div class="view" id="v1">
+        <div class="vt"><i class="dot" style="background:var(--ok)"></i>Nosotros · como lo haremos</div>
+        <div class="ro" id="ro1"><div class="lcd" id="lcdH"><span id="lcd1">Etapa 1 FP0.20</span><span id="lcd2">119V 0.51A 12.2W</span></div><small id="ro1s"></small></div>
+      </div>
+      <div class="loading" id="loading">Cargando el modelo 3D…</div>
+    </div>
+    <div class="cam" aria-label="Cámara y opciones">
+      <button type="button" data-p="general">Todo</button>
+      <button type="button" data-p="panel">Panel y breakers</button>
+      <button type="button" data-p="caja">Caja desde arriba</button>
+      <button type="button" data-p="placa">Placa</button>
+      <label><input type="checkbox" id="tLab" checked>Etiquetas</label>
+      <label><input type="checkbox" id="tFlow" checked>Corriente</label>
+      <label><input type="checkbox" id="tSt">Color por estado</label>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="card ctl">
+      <div>
+        <p class="lbl">Nosotros: etapa (botón BOOT)</p>
+        <div class="seg" role="group" aria-label="Etapa" id="segEt">
+          <button type="button" data-e="1" aria-pressed="true">1 · Inicial</button>
+          <button type="button" data-e="2" aria-pressed="false">2 · Media</button>
+          <button type="button" data-e="3" aria-pressed="false">3 · Final</button>
+        </div>
+      </div>
+      <div>
+        <p class="lbl">Ellos: relés</p>
+        <div class="seg" role="group" aria-label="Relés de ellos" id="segRel">
+          <button type="button" data-r="0" aria-pressed="true">Apagados</button>
+          <button type="button" data-r="1" aria-pressed="false">Encendidos</button>
+        </div>
+      </div>
+      <div>
+        <p class="lbl">Motor</p>
+        <div class="seg" role="group" aria-label="Carga del motor" id="segCarga">
+          <button type="button" data-c="vacio" aria-pressed="true">En vacío</button>
+          <button type="button" data-c="carga" aria-pressed="false">Con carga</button>
+        </div>
+      </div>
+    </div>
+    <div class="card info" id="info" aria-live="polite"></div>
+    <div class="card legend">
+      <p class="lbl">Cables</p>
+      <ul>
+        <li><span class="sw" style="background:#1f5fbf"></span>L1</li>
+        <li><span class="sw" style="background:#c62828"></span>L2</li>
+        <li><span class="sw" style="background:#26282c"></span>L3</li>
+        <li><span class="sw" style="background:#f4f4f4"></span>Neutro</li>
+        <li><span class="sw" style="background:#2e9d3e"></span>Tierra</li>
+        <li><span class="sw" style="background:#ff8c1a"></span>Señal a los relés</li>
+        <li><span class="sw" style="background:#8e44ad"></span>PZEM ↔ placa</li>
+        <li><span class="sw" style="background:#13a3a3"></span>LCD</li>
+        <li><span class="sw" style="background:#ffd60a;height:10px;width:10px;border-radius:50%"></span>Corriente</li>
+      </ul>
+      <hr>
+      <p class="lbl">Estado de cada pieza</p>
+      <ul id="legSt"></ul>
+    </div>
+  </aside>
+</div></main>
+
+<section class="band" style="padding-top:8px"><div class="wrap">
+  <h2>Qué cambia, parte por parte</h2>
+  <div class="scroll">
+    <table class="stack">
+      <thead><tr><th>Parte</th><th>Ellos</th><th>Nosotros</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+  <p class="note">FP y corriente son estimados por fase con lo medido en vacío (119 V, 0.514 A) y, con carga, P ≈ 74 W y Q ≈ 65 VAR. Los recorridos de los cables son aproximados, según las fotos. Para apagar: bajar el breaker del paso 2, pasar a la etapa 1 y después apagar el motor.</p>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST = {nuevo:{c:'#00a862',t:'Nuevo'}, cambia:{c:'#d98200',t:'Cambia'}, queda:{c:'#5b6b80',t:'Se queda'}, quita:{c:'#d63b3b',t:'Se quita o falló'}, sinuso:{c:'#8f969e',t:'Sin uso'}, duda:{c:'#8f969e',t:'No se sabe'}};
+const WC = {L1:'#1f5fbf', L2:'#c62828', L3:'#26282c', N:'#f4f4f4', PE:'#2e9d3e', ctl:'#ff8c1a', gnd:'#4a4f57', dat:'#8e44ad', i2c:'#13a3a3', usb:'#3b3f46', ct:'#6b6f76', jk:'#1b1c1f', lead:'#6a6d73'};
+const LC = [WC.L1, WC.L2, WC.L3];
+
+const INFO = {
+  caja:{e:{t:'Caja impresa',st:'queda',d:'La caja y el panel de atrás.'}, n:{t:'Caja impresa',st:'queda',d:'Se reutiliza tal cual. Los 6 capacitores nuevos caben en la bandeja de la izquierda.'}},
+  toma3:{e:{t:'Toma trifásica',st:'queda',d:'L1, L2, L3 y tierra. No trae neutro.'}, n:{t:'Toma trifásica',st:'queda',d:'Igual: L1, L2, L3 y tierra, 208 V entre líneas. El neutro sale de la toma normal.'}},
+  brk:{e:{t:'Breaker C16 de 3 polos',st:'queda',d:'Protección general.'}, n:{t:'Breaker C16 de 3 polos',st:'queda',d:'Sin cambios: protege las 3 líneas.'}},
+  pzem:{e:{t:'PZEM 1 y su dona en L1',st:'queda',d:'Medía L1. En la caja no había neutro para el voltaje.'}, n:{t:'PZEM y dona en L1',st:'cambia',d:'La dona se queda en L1, antes de la derivación: mide motor y capacitores juntos. El voltaje va de L1 (con fusible de 1 A) al neutro de la toma normal. Datos por J4 (GPIO16/17) y 5 V por J3.'}},
+  pzem2:{e:{t:'PZEM 2 y su dona en L2',st:'quita',d:'No respondía. Los valores del sensor 2 se inventaron a partir del sensor 1.'}, n:{st:'quita',d:'No se usa: queda de repuesto. Con un PZEM en L1 basta.',none:1}},
+  bornera:{e:{t:'Bornera de derivación',st:'queda',d:'De aquí salían el motor y los relés.'}, n:{t:'Bornera de derivación',st:'queda',d:'De aquí salen el motor, el paso 1 (relés) y el paso 2 (breaker).'}},
+  ssr:{e:{t:'3 relés SSR-25 DA',st:'queda',d:'Uno por línea, manejados por el ESP32 desde J5, J6 y J7. Conectaban un solo banco: solo 2 estados, con o sin capacitores.'}, n:{t:'Paso 1: los mismos 3 relés',st:'queda',d:'Uno por fase: J5 → GPIO26 (L1), J6 → GPIO27 (L2), J7 → GPIO14 (L3). Encienden en las etapas 2 y 3. Peor caso al abrir ≈ 420 V; aguantan ≈ 537 V. El 4.º relé queda de repuesto.'}},
+  caps:{e:{t:'3 capacitores de 25 µF',st:'quita',d:'Demasiado grandes: ≈ 134 VAR por fase cuando el motor en vacío pide ≈ 60. El FP se vuelve capacitivo (≈ 0.16). Se guardan para la prueba con foco.'}, n:{t:'Paso 1: 3 × 4.5 µF',st:'nuevo',d:'CBB61 de 450 VAC, en estrella con el punto común suelto. Cada uno con su fusible de 1 A y una resistencia de 100 kΩ en paralelo.'}},
+  caps2:{e:{st:'nuevo',d:'No tenían un segundo paso.',none:1}, n:{t:'Paso 2: 3 × 6 µF',st:'nuevo',d:'CBB61 de 450 VAC, en estrella con su propio punto común suelto. En la etapa 3 suman 10.5 µF por fase.'}},
+  brk2:{e:{st:'nuevo',d:'No tenían.',none:1}, n:{t:'Breaker de 3 polos del paso 2',st:'nuevo',d:'Se sube a mano cuando la LCD dice «SUBA el breaker» (etapa 3). Para apagar: bajarlo primero, luego etapa 1 y después el motor.'}},
+  fus:{e:{st:'nuevo',d:'No tenían fusibles, solo el breaker.',none:1}, n:{t:'Fusibles de 1 A',st:'nuevo',d:'Portafusibles con cable: uno antes de cada capacitor (6) y uno en el voltaje del PZEM.'}},
+  res:{e:{st:'nuevo',d:'No tenían: los capacitores quedaban cargados.',none:1}, n:{t:'Resistencias de 100 kΩ 1 W',st:'nuevo',d:'Una en paralelo con cada capacitor para descargarlo. El código espera 15 s antes de volver a conectar un paso.'}},
+  star:{e:{t:'Punto común',st:'duda',d:'No se sabe si los conectaron en estrella o en delta.'}, n:{t:'Punto común suelto',st:'nuevo',d:'Los 3 capacitores de cada paso se unen entre sí y nada más: no van al neutro ni a tierra.'}},
+  placa:{e:{t:'Placa del grupo anterior',st:'queda',d:'ESP32, 2 TRIAC con MOC y borneras, con 120 V cerca del control.'}, n:{t:'Placa del grupo anterior',st:'queda',d:'Solo como tarjeta de 5 V: zócalos del ESP32, J3/J4 al PZEM y J5–J7 a los relés. Antes: limpiar el hollín y medir que no haya corto entre VIN y GND.'}},
+  esp:{e:{t:'ESP32 (el de ellos)',st:'quita',d:'Ya no está, ni su código.'}, n:{t:'ESP32 NodeMcu-32 nuevo',st:'nuevo',d:'30 pines, en los mismos zócalos (VIN en el 1.er agujero del zócalo B, lado de J3/J4). El botón BOOT cambia la etapa. Se alimenta con un cargador USB de 5 V.'}},
+  triac:{e:{t:'2 TRIAC con MOC',st:'sinuso',d:'Nunca dispararon: el LED del MOC tenía 100 kΩ (0.02 mA en vez de 15 mA). La compuerta con 1 Ω y el snubber de 100 pF también estaban mal.'}, n:{t:'TRIAC y MOC',st:'sinuso',d:'Se quedan soldados pero sin uso: los relés hacen ese trabajo.'}},
+  barr:{e:{t:'Barreras con 120 V',st:'quita',d:'L1 y L2 entraban a J1/J2, junto al ESP32 y sin separación. Ahí están las zonas quemadas.'}, n:{t:'Barreras J1/J2 y J12/J13',st:'sinuso',d:'Sin cables: nada de 120 V en la placa.'}},
+  lcd:{e:{st:'nuevo',d:'No tenían pantalla.',none:1}, n:{t:'LCD 16×2 I2C',st:'nuevo',d:'Arriba: etapa y FP. Abajo: V, I y P de L1. SDA y SCL soldados por debajo al zócalo A (agujeros 11 y 14); VCC y GND en J3.'}},
+  toman:{e:{st:'nuevo',d:'No había neutro.',none:1}, n:{t:'Toma normal de 120 V',st:'nuevo',d:'Su neutro va al borne N del PZEM y ahí se enchufa el cargador del ESP32. Su fase no se usa (aislarla). Antes, medir: neutro–tierra ≈ 0 V y neutro–L1 ≈ 119 V.'}},
+  motor:{e:{t:'Motor trifásico',st:'queda',d:'Motor del laboratorio.'}, n:{t:'Motor YBP90-6Y5 · 150 W',st:'queda',d:'Medido en vacío: 0.514 A en las 3 líneas y 204–207 V entre fases. FP ≈ 0.20 en vacío y ≈ 0.75 con carga (estimado).'}}
+};
+
+const ROWS = [
+  ['Control','ESP32 en la placa (ya no está)','ESP32 NodeMcu-32 nuevo en los mismos zócalos'],
+  ['Relés','3 SSR y un solo banco: 2 estados','Los mismos 3 SSR (paso 1) + breaker de 3 polos a mano (paso 2): 3 etapas'],
+  ['Capacitores','3 × 25 µF: el FP queda capacitivo','3 × 4.5 µF + 3 × 6 µF, en estrella con el punto común suelto'],
+  ['Neutro','No había','Neutro de una toma normal, solo para el PZEM'],
+  ['Descarga','No había','100 kΩ 1 W por capacitor y 15 s de espera'],
+  ['Protección','Solo el breaker C16','Breaker C16 + fusible de 1 A por capacitor y en el PZEM'],
+  ['Medición','2 PZEM, uno fallaba (datos inventados)','1 PZEM: L1–N, con la dona en L1 antes de los capacitores'],
+  ['Pantalla','Sin pantalla','LCD 16×2: etapa, FP, V, I y P'],
+  ['Placa','120 V en J1/J2 y J12/J13, junto al ESP32','Sin 120 V: solo 5 V (J3/J4 y J5–J7)']
+];
+$('#tb').innerHTML = ROWS.map(r => `<tr><td>${esc(r[0])}</td><td class="e" data-l="Ellos">${esc(r[1])}</td><td data-l="Nosotros">${esc(r[2])}</td></tr>`).join('');
+$('#legSt').innerHTML = ['nuevo','cambia','queda','quita','sinuso'].map(k => `<li><span class="dot" style="background:${ST[k].c}"></span>${ST[k].t}</li>`).join('');
+
+/* ---------- estimación del FP por fase ---------- */
+const VF = 119, WW = 2 * Math.PI * 60;
+const BASE = {vacio:{P:12.2, Q:59.9}, carga:{P:74, Q:65}};
+function calc(m, uF){ const q = BASE[m].Q - VF * VF * WW * uF * 1e-6; const S = Math.hypot(BASE[m].P, q); return {fp:BASE[m].P / S, i:S / VF, P:BASE[m].P, cap:q < 0}; }
+
+function main(){
+  if (typeof THREE === 'undefined' || !THREE.OrbitControls || !THREE.CSS2DRenderer) { $('#loading').textContent = 'No se pudo cargar el visor 3D. Revise la conexión y recargue.'; return; }
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const viewsEl = $('#views');
+  const cam = new THREE.PerspectiveCamera(38, 1.5, 0.5, 700);
+  const controls = new THREE.OrbitControls(cam, viewsEl);
+  controls.enableDamping = true; controls.dampingFactor = .08; controls.minDistance = 12; controls.maxDistance = 190; controls.maxPolarAngle = Math.PI * .495;
+  let touched = false, tween = null, preset = 'general';
+  controls.addEventListener('start', () => { touched = true; tween = null; });
+
+  function tx(lines, o = {}){
+    const c = document.createElement('canvas'); c.width = o.w || 256; c.height = o.h || 128;
+    const g = c.getContext('2d'); g.fillStyle = o.bg || '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = o.fg || '#111'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const fs = o.fs || 34; g.font = `600 ${fs}px Inter, Arial, sans-serif`;
+    lines.forEach((l, i) => g.fillText(l, c.width / 2, c.height / 2 + (i - (lines.length - 1) / 2) * fs * 1.15));
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+  }
+  const SSRT = tx(['SSR-25 DA'], {bg:'#f6f6f3', fg:'#222', fs:38});
+
+  function build(kind){
+    const E = kind === 'ellos';
+    const S = new THREE.Scene();
+    const parts = {}, flows = [], leds = [], tags = [];
+    let cur = S;
+    S.add(new THREE.HemisphereLight(0xffffff, 0x8a8f80, .78));
+    const dl = new THREE.DirectionalLight(0xffffff, .72); dl.position.set(28, 70, 40); dl.castShadow = true;
+    dl.shadow.mapSize.set(2048, 2048); Object.assign(dl.shadow.camera, {left:-60, right:60, top:60, bottom:-60, near:1, far:200}); dl.shadow.bias = -.0006; S.add(dl);
+    const gr = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({opacity:.16})); gr.rotation.x = -Math.PI / 2; gr.receiveShadow = true; S.add(gr);
+
+    const M = (c, o) => new THREE.MeshStandardMaterial({color:c, roughness:o.rough ?? .7, metalness:o.metal ?? 0});
+    const P = id => { const g = new THREE.Group(); g.userData.id = id; S.add(g); parts[id] = g; cur = g; return g; };
+    const box = (w, h, d, c, x, y, z, o = {}) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c, o)); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; cur.add(m); return m; };
+    const cyl = (r, h, c, x, y, z, o = {}) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, o.r2 ?? r, h, o.seg || 20), M(c, o)); m.position.set(x, y, z); if (o.rx) m.rotation.x = o.rx; if (o.rz) m.rotation.z = o.rz; m.castShadow = true; m.receiveShadow = true; cur.add(m); return m; };
+    const plane = (w, h, t, x, y, z, rot) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map:t})); m.position.set(x, y, z); if (rot) m.rotation.set(...rot); m.userData.keep = 1; cur.add(m); return m; };
+    const dotGeo = {}, dotMat = {m:'#ffd60a', p1:'#ffd60a', p2:'#ffd60a', c1:'#ffffff', d:'#e7c6ff'};
+    function wire(pts, c, r, key){
+      const cv = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), false, 'centripetal');
+      const m = new THREE.Mesh(new THREE.TubeGeometry(cv, Math.max(30, pts.length * 16), r, 8, false), M(c, {rough:.45}));
+      m.castShadow = true; S.add(m);
+      if (key){
+        const len = cv.getLength(), n = Math.max(2, Math.round(len / 3.4)), rr = +(r + .12).toFixed(2);
+        dotGeo[rr] = dotGeo[rr] || new THREE.SphereGeometry(rr, 10, 8);
+        const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({color:dotMat[key]}), dots = [];
+        for (let i = 0; i < n; i++){ const d = new THREE.Mesh(dotGeo[rr], mat); g.add(d); dots.push(d); d.position.copy(cv.getPointAt(i / n)); }
+        S.add(g); flows.push({cv, key, len, n, dots, g, t:Math.random()});
+      }
+      return m;
+    }
+    P('fus'); const fusG = cur;
+    function fuse(a, b){
+      const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), len = d.length(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(.44, .44, len, 16), M('#1a1a1a', {})); m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.copy(q); m.castShadow = true; fusG.add(m);
+      const r = new THREE.Mesh(new THREE.CylinderGeometry(.47, .47, len * .2, 16), M('#c8ccd0', {metal:.6})); r.position.copy(m.position); r.quaternion.copy(q); fusG.add(r);
+    }
+    function tag(text, id, p, lo){
+      const st = INFO[id][E ? 'e' : 'n'].st, el = document.createElement('button');
+      el.type = 'button'; el.className = lo ? 'tag lo' : 'tag'; el.dataset.id = id; el.innerHTML = `<i style="background:${ST[st].c}"></i>${esc(text)}`;
+      el.addEventListener('pointerdown', e => e.stopPropagation());
+      el.addEventListener('click', e => { e.stopPropagation(); select(id); });
+      const o = new THREE.CSS2DObject(el); o.position.set(...p); S.add(o); tags.push(el);
+    }
+
+    /* ---- caja ---- */
+    const OL = '#7d8b37';
+    P('caja');
+    box(28, .8, 22, OL, 0, .4, 0); box(28, 5, .8, OL, 0, 2.5, 10.6);
+    box(.8, 5, 22, OL, -13.6, 2.5, 0); box(.8, 5, 22, OL, 13.6, 2.5, 0); box(.8, 5, 20.4, OL, -4, 2.5, 0);
+    box(8.8, 1.4, 20.4, OL, -8.8, 1.5, 0); box(8.8, .12, 20.4, '#2a2c30', -8.8, 2.26, 0);
+    box(28, 26, 1.5, OL, 0, 13, -11.75);
+    box(18, 3.5, .7, '#a4a9ae', -4, 16, -10.65, {metal:.5});
+    for (const [x, y] of [[-6, 23.5], [3, 23.5], [8.5, 23.5], [-3.5, 3.4]]) cyl(.75, .1, '#141414', x, y, -10.97, {rx:Math.PI / 2});
+    cyl(.75, .1, '#141414', 1.5, 3, 11.02, {rx:Math.PI / 2});
+
+    function breaker(x, up, lines){
+      box(5.4, 8.5, 6.5, '#f4f4f1', x, 16, -7.6); box(5.4, 4.6, 1, '#ecece8', x, 16, -3.85);
+      plane(4.6, 1.4, tx(lines, {bg:'#ecece8', fg:'#1d3f8f', fs:30}), x, 17.4, -3.33);
+      box(4.8, 1.8, .2, '#3a3d42', x, 15.3, -3.3);
+      for (const dx of [-1.8, 0, 1.8]){ cyl(.38, .3, '#c9ccd0', x + dx, 20.4, -6.2, {metal:.6}); cyl(.38, .3, '#c9ccd0', x + dx, 11.6, -6.2, {metal:.6}); }
+      return box(4.6, .8, 1.2, '#2f6fd6', x, up ? 15.8 : 14.8, -2.8);
+    }
+    P('brk'); breaker(-6, true, ['CHNT NB1-63', 'C16']);
+    function dona(x){ box(3.6, 4.2, 3.4, '#1d1e21', x, 16.5, -8.8); box(1.9, 4.26, 1.9, '#030303', x, 16.5, -8.8); box(.8, 1.6, 3.6, '#2c2d30', x + 2, 16.5, -8.8); }
+    function pzemB(x){
+      box(7.3, 1.8, 3, '#3f9f78', x, 1.7, -8.3); box(4.4, .9, 1, '#1f6fbf', x - 1.1, 3.05, -9.3);
+      for (const dx of [-2.6, -1.6, -.6, .4]) cyl(.28, .2, '#d0d3d6', x + dx, 3.6, -9.3, {metal:.6});
+      box(2.2, .6, .5, '#111', x + 2.4, 2.9, -7.1);
+      plane(3.2, 1.1, tx(['PZEM-004T'], {bg:'#3f9f78', fg:'#fff', fs:40}), x + 1.4, 2.61, -8.2, [-Math.PI / 2, 0, 0]);
+    }
+    P('pzem'); dona(3); pzemB(1);
+    if (E){ P('pzem2'); dona(8.5); pzemB(9); }
+    let h2 = null;
+    if (!E){ P('brk2'); box(7, 3.5, .7, '#a4a9ae', 9.5, 16, -10.65, {metal:.5}); h2 = breaker(9.5, false, ['3 polos', 'paso 2']); }
+
+    const BX = -.8, BZ = [-5.3, -3.9, -2.5, -1.1], BT = [-7.8, -6, -4.2], BT2 = [7.7, 9.5, 11.3];
+    P('bornera'); box(2.2, 1.6, 6.2, '#1d1e21', BX, 1.6, -3.2); BZ.forEach(z => cyl(.36, .22, '#c9ccd0', BX, 2.5, z, {metal:.6}));
+
+    const SSRZ = [-3.2, 1.6, 6.4];
+    P('ssr');
+    SSRZ.forEach(z => {
+      box(6.2, .4, 4.4, '#b6babe', 7.5, 1, z, {metal:.5}); box(6, 2.4, 4.2, '#f6f6f3', 7.5, 2.4, z);
+      plane(3.4, 1.4, SSRT, 7.5, 3.61, z - .1, [-Math.PI / 2, 0, 0]);
+      for (const [dx, dz] of [[-2.4, -1.1], [-2.4, 1.1], [2.4, -1.1], [2.4, 1.1]]) cyl(.38, .25, '#c9ccd0', 7.5 + dx, 3.72, z + dz, {metal:.6});
+      const l = new THREE.Mesh(new THREE.SphereGeometry(.26, 12, 8), new THREE.MeshStandardMaterial({color:'#5a1010', emissive:'#000000'}));
+      l.position.set(7.5, 3.7, z + 1.4); l.userData.keep = 1; l.userData.led = 1; cur.add(l); leds.push(l);
+    });
+
+    /* ---- capacitores ---- */
+    const CAPZ = [-5, 0, 5];
+    if (E){
+      P('caps');
+      [-5.5, 0, 5.5].forEach(z => {
+        cyl(2.3, 9, '#f3f3f0', -9, 6.82, z, {seg:32}); cyl(2.34, .4, '#e5e5e0', -9, 11.1, z, {seg:32});
+        box(.5, .7, .15, '#c9ccd0', -9.8, 11.6, z, {metal:.6}); box(.5, .7, .15, '#c9ccd0', -8.2, 11.6, z, {metal:.6});
+        plane(2.6, 1.3, tx(['25 µF'], {bg:'#f3f3f0', fg:'#333', fs:44}), -6.69, 7.5, z, [0, Math.PI / 2, 0]);
+      });
+      P('star'); cyl(.16, 1.2, '#f39c12', -8, 13.8, 8.4, {r2:.5});
+    } else {
+      P('caps');
+      CAPZ.forEach(z => { box(2.2, 4.4, 3.6, '#1c1c1e', -11, 4.52, z); plane(3.2, 2.2, tx(['4.5 µF', '450 V'], {bg:'#1c1c1e', fg:'#fff', fs:36}), -9.89, 4.6, z, [0, Math.PI / 2, 0]); });
+      P('caps2');
+      CAPZ.forEach(z => { box(2.6, 5, 4, '#1c1c1e', -7, 4.82, z); plane(3.4, 2.4, tx(['6 µF', '450 V'], {bg:'#1c1c1e', fg:'#fff', fs:38}), -5.69, 4.9, z, [0, Math.PI / 2, 0]); });
+      P('res');
+      CAPZ.forEach(z => { cyl(.24, 1.7, '#5b8fd0', -11, 7.0, z, {rx:Math.PI / 2}); cyl(.24, 1.7, '#5b8fd0', -7, 7.6, z, {rx:Math.PI / 2}); });
+      P('star'); cyl(.16, 1.2, '#f39c12', -12.4, 9.8, 8.4, {r2:.5}); cyl(.16, 1.2, '#f39c12', -6.0, 10.6, 8.6, {r2:.5});
+    }
+
+    /* ---- placa ---- */
+    P('placa');
+    box(16, .16, 14, '#d6cf7a', 23.5, .9, 0);
+    for (const [x, z] of [[16.2, -6.3], [30.8, -6.3], [16.2, 6.3], [30.8, 6.3]]) cyl(.3, .82, '#ddd', x, .41, z);
+    box(3.8, .85, .26, '#111', 18.6, 1.4, -2); box(3.8, .85, .26, '#111', 18.6, 1.4, .54);
+    for (const [x, z, w] of [[16.1, -3.8, 1], [16.1, 2.2, 1], [18, 5, 1.6], [23.5, -3, 1.6], [23.5, -1, 1.6], [23.5, 1, 1.6]]) box(w === 1 ? 1 : 1.6, 1, w === 1 ? 1.6 : 1, '#2fa84f', x, 1.48, z);
+    for (const [x, z] of [[25, -5.5], [27.6, -2.6], [25, 5.5], [28.4, 4.6], [20.8, 3.4]]) cyl(.17, 1.1, '#4f86c6', x, 1.15, z, {rz:Math.PI / 2});
+    for (const [x, z] of [[26.8, -5.2], [29, -.2], [27, 5.8], [28.4, 1.8]]) box(.9, .6, .4, '#c0392b', x, 1.3, z);
+    P('esp');
+    box(5.2, .16, 2.8, '#1c1c1c', 18.6, 1.95, -.73); box(1.8, .3, 1.6, '#c0c4c8', 20, 2.18, -.73, {metal:.7});
+    box(.6, .3, .8, '#c0c4c8', 16.2, 2.15, -.73, {metal:.7}); box(.4, .2, .4, '#333', 17.2, 2.12, -1.8); box(.4, .2, .4, '#333', 17.2, 2.12, .35);
+    P('triac');
+    box(.9, .45, .65, '#f2f2f2', 21.5, 1.2, -5); box(.9, .45, .65, '#f2f2f2', 21.5, 1.2, 4.5);
+    for (const z of [-1, 3]){ box(1, 1.5, .45, '#111', 26.5, 1.9, z); box(1, 1.1, .12, '#c0c4c8', 26.5, 2.4, z - .28, {metal:.7}); }
+    P('barr');
+    for (const z of [-3.4, 3.4]){ box(1.5, 1.2, 5.2, '#151515', 30.5, 1.58, z); for (let k = -2; k <= 2; k++) cyl(.3, .2, '#c9ccd0', 30.5, 2.25, z + k, {metal:.6}); }
+    for (const [x, z, r] of [[27.6, -3.6, 1.3], [24.6, -4.4, .8], [29.2, 2.6, .9]]){ const m = new THREE.Mesh(new THREE.CircleGeometry(r, 20), new THREE.MeshBasicMaterial({color:'#3a2612', transparent:true, opacity:.75})); m.rotation.x = -Math.PI / 2; m.position.set(x, .99, z); m.userData.keep = 1; cur.add(m); }
+
+    /* ---- afuera: tomas y motor ---- */
+    P('toma3');
+    box(7, 9, 3, '#d8d8d4', -24, 4.5, -21); box(3.4, 3.4, 4, '#cf3b2c', -24, 5, -18.2);
+    P('motor');
+    box(15, .6, 11, '#a9b0b6', -20, .3, 19); box(1.4, 2.6, 8, '#a9b0b6', -24, 1.9, 19); box(1.4, 2.6, 8, '#a9b0b6', -16, 1.9, 19);
+    cyl(6, 13, '#b9c0c6', -20, 6.8, 19, {rz:Math.PI / 2, seg:40}); cyl(6.2, 1, '#aeb5bb', -26.3, 6.8, 19, {rz:Math.PI / 2, seg:40}); cyl(6.2, 1, '#aeb5bb', -13.7, 6.8, 19, {rz:Math.PI / 2, seg:40});
+    for (const [dy, dz] of [[4.6, 4.6], [4.6, -4.6], [-4.6, 4.6], [-4.6, -4.6]]) cyl(.2, 14.4, '#d5d9dc', -20, 6.8 + dy, 19 + dz, {rz:Math.PI / 2, metal:.6});
+    cyl(.9, .1, '#2a2a2a', -26.85, 6.8, 19, {rz:Math.PI / 2}); cyl(.55, 2, '#c0c4c8', -12.3, 6.8, 19, {rz:Math.PI / 2, metal:.7});
+    cyl(.6, 1, '#222', -15, 3.2, 14.2, {rx:Math.PI / 2});
+
+    let lcdCv = null, lcdTx = null;
+    if (!E){
+      P('toman');
+      box(11, 2.4, 4.6, '#f4f4f2', 24, 1.2, -17); box(1.2, .05, .5, '#333', 21.5, 2.43, -17); box(1.2, .05, .5, '#333', 26.5, 2.43, -17);
+      box(2.2, 2.4, 2, '#222', 21.5, 3.6, -17); box(2.6, 2.6, 2.6, '#f2f2f2', 26.5, 3.7, -17);
+      P('lcd');
+      box(8, 3.6, .16, '#2e7d32', 5, 3.2, 11.08); box(7.1, 2.5, .4, '#111', 5, 3.2, 11.36);
+      lcdCv = document.createElement('canvas'); lcdCv.width = 512; lcdCv.height = 128; lcdTx = new THREE.CanvasTexture(lcdCv);
+      plane(6.4, 1.6, lcdTx, 5, 3.2, 11.57);
+    }
+
+    /* ---- cables: entrada y breaker ---- */
+    wire([[-24, 5, -16.2], [-21, 1, -14.4], [-12, .7, -15], [-6.5, 1.6, -14], [-6, 3, -13.2], [-6, 13, -13.2], [-6, 23.5, -13.2], [-6, 23.5, -10.8]], WC.jk, .55, 'm');
+    for (let i = 0; i < 3; i++) wire([[-6 + (i - 1) * .5, 23.5, -10.6], [BT[i], 22.4, -7.4], [BT[i], 20.6, -6.2]], LC[i], .2, 'm');
+    wire([[-6, 3, -13.2], [-3.5, 3.4, -12.9], [-3.5, 3.4, -10.6], [-2.2, 3.4, -4], [BX, 2.6, BZ[3]]], WC.PE, .2);
+    wire([[BT[0], 11.4, -6.2], [BT[0], 10.2, -7.3], [.4, 10, -7.6], [.7, 19.6, -8], [1.9, 21.6, -8.8], [3, 19.8, -8.8], [3, 16.5, -8.8], [3, 13, -8.8], [2.2, 8, -8.2], [-.4, 4.6, -6.2], [BX, 2.6, BZ[0]]], WC.L1, .2, 'm');
+    if (E) wire([[BT[1], 11.4, -6.2], [BT[1], 9.4, -6.6], [6, 9.4, -7.4], [6.2, 19.6, -8], [7.4, 21.6, -8.8], [8.5, 19.8, -8.8], [8.5, 16.5, -8.8], [8.5, 13, -8.8], [6.2, 7.2, -7.4], [1.4, 4.4, -4.6], [BX, 2.6, BZ[1]]], WC.L2, .2, 'm');
+    else wire([[BT[1], 11.4, -6.2], [BT[1], 8.4, -6.1], [-2.6, 4.6, -4.6], [BX, 2.6, BZ[1]]], WC.L2, .2, 'm');
+    wire([[BT[2], 11.4, -6.2], [BT[2], 7.6, -5.6], [-2, 4.2, -3], [BX, 2.6, BZ[2]]], WC.L3, .2, 'm');
+    wire([[4.3, 15.4, -8.1], [4.8, 9, -8.6], [1.2, 5.4, -9.9], [-1.6, 3.75, -9.3]], WC.ct, .09);
+    wire([[4.3, 15, -8.5], [5.1, 9, -9], [1.6, 5.6, -10.2], [-.6, 3.75, -9.3]], WC.ct, .09);
+    if (E){
+      wire([[9.8, 15.4, -8.1], [10.3, 9, -8.6], [8.2, 5.4, -9.9], [6.4, 3.75, -9.3]], WC.ct, .09);
+      wire([[9.8, 15, -8.5], [10.6, 9, -9], [8.6, 5.6, -10.2], [7.4, 3.75, -9.3]], WC.ct, .09);
+    }
+
+    /* ---- motor ---- */
+    for (let i = 0; i < 4; i++) wire([[BX, 2.6, BZ[i]], [-.3, 3.4, BZ[i] + 1.2], [-.4, 3, 1.6]], i < 3 ? LC[i] : WC.PE, .2, i < 3 ? 'm' : null);
+    wire([[-.4, 2.8, 1.8], [.6, 2, 6.5], [1.5, 3, 10.2], [1.5, 3, 11.6], [.4, .7, 14.2], [-6, .7, 14.8], [-11, .8, 14.6], [-14.2, 2.6, 14.4], [-15, 3.2, 14]], WC.jk, .5, 'm');
+
+    /* ---- paso 1: relés ---- */
+    SSRZ.forEach((zs, i) => {
+      const za = zs - 1.1, zb = zs + 1.1;
+      if (E){
+        wire([[BX, 2.6, BZ[i]], [1.5, 4.4, (BZ[i] + za) / 2], [4.4, 4, za], [5.1, 3.9, za]], LC[i], .2, 'p1');
+        const tz = [-5.5, 0, 5.5][i];
+        wire([[5.1, 3.9, zb], [4, 6.2, zb], [-3, 11.5, (zb + tz) / 2], [-8.6, 13, tz], [-9.8, 11.9, tz]], LC[i], .2, 'p1');
+        wire([[-8.2, 11.9, tz], [-8.2, 12.9, tz + 1], [-8, 13.3, 8.4]], WC.lead, .13, 'p1');
+      } else {
+        wire([[BX, 2.6, BZ[i]], [.4, 4.6, (BZ[i] + za) / 2], [1.4, 3.5, za]], LC[i], .2, 'p1');
+        fuse([1.4, 3.5, za], [3.6, 3.5, za]);
+        wire([[3.6, 3.5, za], [4.5, 3.9, za], [5.1, 3.9, za]], LC[i], .2, 'p1');
+        const tz = CAPZ[i] - .9;
+        wire([[5.1, 3.9, zb], [4, 5.8, zb], [-2, 9, (zb + tz) / 2], [-6.5, 10, tz], [-10.6, 8.6, tz], [-11, 6.9, tz]], LC[i], .2, 'p1');
+        wire([[-11, 6.9, CAPZ[i] + .9], [-11.5, 8.6, CAPZ[i] + 1.6], [-12.4, 9.4, 8.2]], WC.lead, .13, 'p1');
+      }
+    });
+    /* control J5, J6, J7 → relés */
+    SSRZ.forEach((zs, i) => {
+      const zj = [-3, -1, 1][i], zp = zs - 1.1, zn = zs + 1.1;
+      wire([[22.9, 2.1, zj], [20.5, 4.4, zj], [14.8, 5.6, (zj + zp) / 2], [11.4, 5, zp], [9.9, 3.95, zp]], WC.ctl, .12, 'c1');
+      wire([[24.1, 2.1, zj], [21.6, 4.8, zj + .25], [14.8, 5.2, (zj + zn) / 2 + .3], [11.4, 4.8, zn], [9.9, 3.95, zn]], WC.gnd, .12);
+    });
+    /* PZEM ↔ placa */
+    wire([[3.1, 3.4, -7.1], [5.6, 7, -6.6], [13.6, 7, -4.8], [15.3, 3.2, -4.1], [15.9, 2.2, -3.8]], WC.dat, .13, 'd');
+    wire([[3.7, 3.4, -7.1], [6.2, 6.6, -6.2], [13.6, 6.6, -1.2], [15.3, 3.2, 1.8], [15.9, 2.2, 2.2]], WC.dat, .13, 'd');
+
+    if (E){
+      wire([[11.4, 3.4, -7.1], [12.6, 6.6, -6], [14.8, 5.8, 2], [17.2, 2.8, 4.6], [17.9, 2.1, 5]], WC.dat, .13);
+      wire([[BX, 2.6, BZ[0]], [3, 7.5, -5.6], [14, 7.5, -5.8], [24, 4.5, -6.2], [29.6, 2.6, -5.4], [30.5, 2.3, -5.4]], WC.L1, .2);
+      wire([[BX, 2.6, BZ[1]], [3, 7.9, -4.4], [14, 7.9, -4.6], [24, 4.8, -4.8], [29.6, 2.6, -4.4], [30.5, 2.3, -4.4]], WC.L2, .2);
+    } else {
+      /* paso 2: breaker manual */
+      for (let i = 0; i < 3; i++){
+        const x = BT2[i], tz = CAPZ[i] - .9;
+        wire([[BX, 2.6, BZ[i]], [2.4, 5.2, -6.4 + i * .15], [12.2, 5.8, -7.6], [12.6 + i * .45, 12, -8.2], [12.6 + i * .45, 21.8, -8.2], [x, 22.4, -7.2], [x, 20.6, -6.2]], LC[i], .2, 'p2');
+        wire([[x, 11.4, -6.2], [x, 9.6, -5.6], [(x + 3.4) / 2, 8.6, (-5.6 + tz) / 2], [3.4, 8.4, tz]], LC[i], .2, 'p2');
+        fuse([3.4, 8.4, tz], [1, 8.4, tz]);
+        wire([[1, 8.4, tz], [-3.6, 8.2, tz], [-6.2, 8, tz], [-7, 7.5, tz]], LC[i], .2, 'p2');
+        wire([[-7, 7.5, CAPZ[i] + .9], [-6.6, 9.4, CAPZ[i] + 1.6], [-6, 10.2, 8.4]], WC.lead, .13, 'p2');
+      }
+      /* PZEM: L1 con fusible y neutro de la toma normal */
+      wire([[BX, 2.6, BZ[0]], [-1.6, 4, -5.8], [-1.8, 4.4, -6.4]], WC.L1, .16);
+      fuse([-1.8, 4.4, -6.4], [-1.8, 4.4, -8.6]);
+      wire([[-1.8, 4.4, -8.6], [-.4, 4.9, -10], [1.4, 3.75, -9.3]], WC.L1, .16);
+      wire([[21.5, 3.6, -15.9], [18, 1, -13.5], [14.6, 5.8, -10.4], [11.6, 6, -10.3], [3.4, 5, -10.3], [.4, 3.75, -9.3]], WC.N, .2);
+      wire([[26.5, 3.4, -15.6], [25, 1.2, -12], [17, 1, -6], [15.1, 1.6, -.73], [15.95, 2.15, -.73]], WC.usb, .16);
+      /* LCD */
+      wire([[7.6, 4.6, 11.1], [10.5, 6.4, 11.6], [14.6, 5.2, 9.6], [15, .6, 4], [18, .55, -1], [19.4, .7, -2]], WC.i2c, .12);
+      wire([[7.9, 4.6, 11.1], [10.8, 6.6, 11.4], [14.9, 5.4, 9.2], [15.3, .6, 3.6], [18.6, .55, -1.2], [20.2, .7, -2]], WC.i2c, .12);
+      wire([[8.2, 4.6, 11.1], [11.2, 6.9, 11.2], [14.8, 5.6, 6], [15.2, 3.4, -2.6], [15.9, 2.3, -3.8]], WC.i2c, .12);
+    }
+
+    /* ---- etiquetas ---- */
+    const T = E ? [
+      ['Toma trifásica', 'toma3', [-24, 1, -15], 1], ['Breaker C16', 'brk', [-8.5, 23, -4.6], 1], ['PZEM 1 · L1', 'pzem', [5.6, 12.6, -8.6]], ['PZEM 2 falló', 'pzem2', [10.5, 19.6, -6.6]],
+      ['3 SSR · un banco', 'ssr', [7.5, 4.8, 9.6]], ['3 × 25 µF', 'caps', [-17, 3, 4]], ['¿estrella o delta?', 'star', [-8.5, 15.2, 8.6]],
+      ['ESP32 ya no está', 'esp', [17.5, 3, -4.5]], ['TRIAC nunca disparó', 'triac', [26.5, 3.4, 1], 1], ['120 V en la placa', 'barr', [30.5, 3.2, 5.2]], ['Motor', 'motor', [-20, 14, 19], 1]
+    ] : [
+      ['Toma trifásica', 'toma3', [-24, 1, -15], 1], ['Breaker C16', 'brk', [-8.5, 23, -4.6], 1], ['Dona en L1 · PZEM', 'pzem', [5.6, 12.6, -8.6]], ['Breaker paso 2', 'brk2', [10.5, 23, -4.6]],
+      ['Paso 1 · 3 SSR', 'ssr', [7.5, 4.8, 9.6]], ['3 × 4.5 µF', 'caps', [-17, 3, 7]], ['3 × 6 µF', 'caps2', [-17, 5, -3]], ['Fusibles 1 A', 'fus', [1.2, 11.6, -1.5]],
+      ['Punto común suelto', 'star', [-9.5, 12.4, 9.2]], ['ESP32 nuevo', 'esp', [17.5, 3, -4.5]], ['LCD 16×2', 'lcd', [5, 1.2, 13]], ['Sin 120 V', 'barr', [30.5, 3.2, 5.2], 1],
+      ['Toma normal 120 V', 'toman', [24, 6.4, -17]], ['Motor', 'motor', [-20, 14, 19], 1]
+    ];
+    T.forEach(t => tag(...t));
+
+    const pick = [];
+    for (const id in parts) parts[id].traverse(m => { if (m.isMesh){ m.userData.part = id; m.userData.c0 = m.material.color.getHex(); pick.push(m); } });
+    return {S, parts, pick, flows, leds, tags, h2, h2y:14.8, lcdCv, lcdTx, active:{m:true, p1:false, p2:false, c1:false, d:true}};
+  }
+
+  const V = [['ellos', $('#v0')], ['nos', $('#v1')]].map(([kind, el]) => {
+    const r = new THREE.WebGLRenderer({antialias:true, alpha:true});
+    r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.setClearColor(0x000000, 0);
+    el.prepend(r.domElement);
+    const css = new THREE.CSS2DRenderer(); css.domElement.className = 'css2d'; el.appendChild(css.domElement);
+    return Object.assign(build(kind), {kind, el, r, css, w:1, h:1});
+  });
+
+  /* ---------- estado ---------- */
+  const state = {modo:'comp', etapa:1, carga:'vacio', rel:false, ssr:false, brkUp:false, msg:null, sel:null, flow:true, stc:false};
+  let tm = null;
+  function led(m, on){ m.material.emissive.set(on ? '#ff2a2a' : '#000000'); m.material.color.set(on ? '#ff4d4d' : '#5a1010'); }
+  function lcd(l1, l2){
+    $('#lcd1').textContent = l1.padEnd(16, ' '); $('#lcd2').textContent = l2.padEnd(16, ' ');
+    const N = V[1]; if (!N.lcdCv) return;
+    const g = N.lcdCv.getContext('2d'); g.fillStyle = '#1f4fd1'; g.fillRect(0, 0, 512, 128); g.fillStyle = '#eaf2ff'; g.font = 'bold 50px ui-monospace, Menlo, Consolas, monospace'; g.textBaseline = 'middle';
+    g.fillText(l1, 14, 36); g.fillText(l2, 14, 96); N.lcdTx.needsUpdate = true;
+  }
+  const f2 = n => n.toFixed(2), fW = p => p < 100 ? p.toFixed(1) + 'W' : Math.round(p) + 'W';
+  function upd(){
+    const [Ev, Nv] = V;
+    const re = calc(state.carga, state.rel ? 25 : 0);
+    Ev.active.p1 = Ev.active.c1 = state.rel; Ev.leds.forEach(l => led(l, state.rel));
+    $('#ro0').innerHTML = `<b>${state.rel ? 'Con 3 × 25 µF' : 'Sin capacitores'}</b>: FP ≈ ${f2(re.fp)}${re.cap ? ' capacitivo' : ''} · ${f2(re.i)} A<small>Sin pantalla. Solo 2 estados${state.rel ? '; 25 µF se pasa de lo que pide el motor' : ''}.</small>`;
+    const uF = (state.ssr ? 4.5 : 0) + (state.brkUp ? 6 : 0), rn = calc(state.carga, uF);
+    Nv.active.p1 = Nv.active.c1 = state.ssr; Nv.active.p2 = state.brkUp; Nv.leds.forEach(l => led(l, state.ssr)); Nv.h2y = state.brkUp ? 15.8 : 14.8;
+    if (state.msg) lcd(state.msg, `${VF}V ${f2(rn.i)}A ${fW(rn.P)}`);
+    else lcd(`Etapa ${state.etapa} FP${f2(rn.fp)}`, `${VF}V ${f2(rn.i)}A ${fW(rn.P)}`);
+    $('#ro1s').textContent = `Paso 1: ${state.ssr ? 'SÍ' : 'NO'} · Paso 2: ${state.brkUp ? 'SÍ' : 'NO'} · ${uF} µF por fase · estimado`;
+    document.querySelectorAll('#segEt button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.e === state.etapa));
+    document.querySelectorAll('#segRel button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.r === '1') === state.rel));
+    document.querySelectorAll('#segCarga button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === state.carga));
+  }
+  function setEtapa(e){
+    if (e === state.etapa) return;
+    const prev = state.etapa; state.etapa = e; state.ssr = e >= 2; clearTimeout(tm);
+    if (e === 3){ state.msg = 'SUBA el breaker'; tm = setTimeout(() => { state.brkUp = true; state.msg = null; upd(); }, 1500); }
+    else if (prev === 3 || state.brkUp){ state.msg = 'BAJE el breaker'; tm = setTimeout(() => { state.brkUp = false; state.msg = null; upd(); }, 1500); }
+    else state.msg = null;
+    upd();
+  }
+  $('#segEt').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setEtapa(+b.dataset.e); });
+  $('#segRel').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ state.rel = b.dataset.r === '1'; upd(); } });
+  $('#segCarga').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ state.carga = b.dataset.c; upd(); } });
+
+  /* ---------- selección e info ---------- */
+  function side(o, who){
+    if (!o) return '';
+    if (o.none) return `<div><b>${who}</b><p>${esc(o.d)}</p></div>`;
+    return `<div><b>${who}</b><span class="chip" style="background:${ST[o.st].c}">${ST[o.st].t}</span><p>${esc(o.d)}</p></div>`;
+  }
+  function info(){
+    const el = $('#info'), id = state.sel;
+    if (!id){
+      const txt = state.modo === 'comp' ? 'Izquierda: como lo hicieron. Derecha: como lo haremos. Las dos vistas se mueven juntas y al tocar una pieza se marca en las dos.'
+        : state.modo === 'ellos' ? 'Un solo banco de 25 µF con 3 relés, 2 PZEM (uno fallaba), 120 V en la placa y sin pantalla, fusibles ni descarga.'
+        : 'Paso 1 con los 3 relés, paso 2 con un breaker a mano, un PZEM con neutro de la toma normal, LCD y fusibles. Cambie la etapa para ver por dónde pasa la corriente.';
+      el.innerHTML = `<h3>Toque una pieza</h3><p>${esc(txt)}</p>`; return;
+    }
+    const I = INFO[id];
+    el.innerHTML = `<h3>${esc((I.n && I.n.t) || I.e.t)}</h3><div class="cmp">${side(I.e, 'Ellos')}${side(I.n, 'Nosotros')}</div>`;
+  }
+  function paint(){
+    for (const v of V){
+      for (const id in v.parts){
+        const st = INFO[id][v.kind === 'ellos' ? 'e' : 'n'].st, on = id === state.sel;
+        v.parts[id].traverse(m => {
+          if (!m.isMesh || m.userData.led) return;
+          if (!m.userData.keep) m.material.color.set(state.stc ? ST[st].c : m.userData.c0);
+          if (m.material.emissive) m.material.emissive.set(on ? '#ffc400' : '#000000');
+        });
+      }
+      v.tags.forEach(t => t.classList.toggle('sel', t.dataset.id === state.sel));
+    }
+  }
+  function select(id){ state.sel = state.sel === id ? null : id; paint(); info(); }
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
+  viewsEl.addEventListener('pointerdown', e => { down = {x:e.clientX, y:e.clientY}; });
+  viewsEl.addEventListener('pointerup', e => {
+    if (!down || e.target.closest('.tag')) return;
+    const d = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null; if (d > 6) return;
+    const v = V.find(v => !v.el.hidden && v.el.contains(e.target)); if (!v) return;
+    const rc = v.r.domElement.getBoundingClientRect();
+    ndc.set((e.clientX - rc.left) / rc.width * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
+    ray.setFromCamera(ndc, cam);
+    const hit = ray.intersectObjects(v.pick, false)[0];
+    state.sel = hit && hit.object.userData.part !== state.sel ? hit.object.userData.part : null; paint(); info();
+  });
+
+  /* ---------- vistas y cámara ---------- */
+  const PRE = {general:{o:[16, 50, 54], t:[1, 4, 3], W:76, H:52}, panel:{o:[6, 8, 28], t:[2, 14, -8], W:34, H:26}, caja:{o:[2, 60, 16], t:[1, 2, 0], W:40, H:32}, placa:{o:[2, 24, 18], t:[23.5, 1, 0], W:22, H:18}};
+  function goPreset(k, instant){
+    preset = k; const P0 = PRE[k], t = new THREE.Vector3(...P0.t), off = new THREE.Vector3(...P0.o), a = cam.aspect || 1.5, tf = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+    off.setLength(Math.max(off.length(), P0.W / (tf * a), P0.H / tf));
+    const p = t.clone().add(off);
+    if (instant || reduce){ cam.position.copy(p); controls.target.copy(t); tween = null; }
+    else tween = {p0:cam.position.clone(), t0:controls.target.clone(), p1:p, t1:t, s:performance.now()};
+  }
+  function resize(){
+    for (const v of V){ if (v.el.hidden) continue; const w = Math.max(1, v.el.clientWidth), h = Math.max(1, v.el.clientHeight); v.r.setSize(w, h, false); v.css.setSize(w, h); v.w = w; v.h = h; v.el.classList.toggle('narrow', w < 560); }
+    const f = V.find(v => !v.el.hidden); if (f){ cam.aspect = f.w / f.h; cam.updateProjectionMatrix(); }
+    if (!touched) goPreset(preset, true);
+  }
+  function setModo(m){
+    state.modo = m; V[0].el.hidden = m === 'nos'; V[1].el.hidden = m === 'ellos'; viewsEl.classList.toggle('comp', m === 'comp');
+    document.querySelectorAll('#segVista button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === m));
+    resize(); info();
+  }
+  $('#segVista').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setModo(b.dataset.v); });
+  document.querySelectorAll('.cam button').forEach(b => b.addEventListener('click', () => { touched = false; goPreset(b.dataset.p); }));
+  $('#tLab').addEventListener('change', e => V.forEach(v => v.css.domElement.classList.toggle('off', !e.target.checked)));
+  $('#tFlow').addEventListener('change', e => { state.flow = e.target.checked; });
+  $('#tSt').addEventListener('change', e => { state.stc = e.target.checked; paint(); });
+  const roV = new ResizeObserver(resize); roV.observe(viewsEl);
+
+  /* ---------- animación ---------- */
+  let last = performance.now(), first = true;
+  function loop(now){
+    requestAnimationFrame(loop);
+    const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
+    if (tween){ const k = Math.max(0, Math.min(1, (now - tween.s) / 650)), e = k < .5 ? 2 * k * k : 1 - ((-2 * k + 2) ** 2) / 2; cam.position.lerpVectors(tween.p0, tween.p1, e); controls.target.lerpVectors(tween.t0, tween.t1, e); if (k >= 1) tween = null; }
+    controls.update();
+    const pulse = .35 + .25 * Math.sin(now / 220);
+    for (const v of V){
+      if (v.el.hidden) continue;
+      for (const f of v.flows){
+        f.g.visible = state.flow && v.active[f.key];
+        if (!f.g.visible || reduce) continue;
+        f.t = (f.t + dt * 7 / f.len) % 1;
+        for (let j = 0; j < f.n; j++) f.dots[j].position.copy(f.cv.getPointAt((f.t + j / f.n) % 1));
+      }
+      if (v.h2) v.h2.position.y += (v.h2y - v.h2.position.y) * Math.min(1, dt * 7);
+      if (state.sel && v.parts[state.sel]) v.parts[state.sel].traverse(m => { if (m.isMesh && m.material.emissive && !m.userData.led) m.material.emissiveIntensity = pulse; });
+      v.r.render(v.S, cam); v.css.render(v.S, cam);
+    }
+    if (first){ first = false; $('#loading').hidden = true; }
+  }
+  setModo('comp'); upd(); info(); goPreset('general', true);
+  requestAnimationFrame(loop);
+}
+try { main(); } catch (err) { const l = document.querySelector('#loading'); if (l){ l.hidden = false; l.textContent = 'El visor 3D tuvo un error: ' + err.message; } }
+}
+</script>
