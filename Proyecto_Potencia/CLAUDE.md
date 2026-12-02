@@ -16,6 +16,8 @@ Proyecto de la clase de Electrónica de Potencia (UNITEC). Se reutiliza **la pla
 
 **2-dic-2026: compra en C&D hecha (L910).** Ya tienen ESP32, 3 × 4.5 µF, 3 × 6 µF y 100 kΩ 1 W. Para instalar y compilar en Windows: `codigo/instalar_y_compilar.ps1` (arduino-cli, ESP32, bibliotecas; con `-Puerto COMx` también carga y abre el monitor).
 
+**2-dic-2026: código COMPILADO sin errores** con arduino-cli 1.6.0 para `arduino:avr:uno` (15.3 KB, 47 %) y `esp32:esp32:esp32` (núcleo 4.0.0, 321 KB, 24 %; solo aviso de que LiquidCrystal I2C dice ser para AVR). Binario listo en `codigo/firmware/Correccion_FP_SSR_ESP32.bin` para cargar en 0x0 desde https://espressif.github.io/esptool-js/ (ver `codigo/firmware/LEEME.md`).
+
 **2-dic-2026: el ingeniero aprobó usar los SSR** explicados como TRIAC + optoacoplador en módulo (lámina «El relé SSR-25 DA por dentro» en la presentación). No hay que ocultarlos.
 
 **Continuidad de la placa verificada (2-dic-2026):** los 8 pares suenan (B-7→J5, B-6→J6, B-5→J7, A-2→GND de J5–J7, B-1/B-2→J3, A-6/A-7→J4) y no hay corto VIN–GND. La deducción de pines desde Proteus queda confirmada.
