@@ -12,7 +12,7 @@ Proyecto de la clase de Electrónica de Potencia (UNITEC). Se reutiliza **la pla
 
 **Decisión 2-dic-2026: control con ESP32 NodeMcu-32 Soldada (L360, 30 pines) enchufado en los zócalos de la placa anterior** (en lugar del Arduino UNO, que queda de repuesto). Pines (ya en el código, rama ESP32): J5→GPIO26, J6→GPIO27, J7→GPIO14 (los 3 SSR del paso 1), J4→RX2/TX2 (16/17) del PZEM, J3→VIN/GND. Botón = BOOT (GPIO0). LCD: SDA GPIO21 = zócalo A 11.º, SCL GPIO22 = zócalo A 14.º (soldar 2 cables por debajo); VCC/GND en J3. Orientación: el pin VIN del ESP32 en el 1.er agujero del zócalo B (lado de J3/J4). Alimentación: cargador USB 5 V. Compra total ≈ L1,540.
 
-**Breaker de 3 polos del paso 2: YA LO TIENEN (2-dic-2026).** Pedido final solo con lo indispensable (L1,095): ESP32, 3 × 6 µF, 3 × 4.5 µF, 100 kΩ 1 W, 8 fusibles 1 A y 7 portafusibles. Sin termocontráctil, conector SPL-222, terminales ni 1 kΩ.
+**Breaker de 3 polos del paso 2: YA LO TIENEN (2-dic-2026).** Pedido final solo con lo indispensable (L910): ESP32, 3 × 6 µF, 3 × 4.5 µF y 100 kΩ 1 W. **Sin fusibles** (decisión del grupo: el C16 protege contra cortos; los fusibles solo protegían mejor a los SSR). Sin termocontráctil, conector SPL-222, terminales ni 1 kΩ. El 3D y algunos PDF todavía muestran fusibles.
 
 **Compra en C&D (consultado 2-dic-2026, existencias por opción):** ESP32 NodeMcu-32 Soldada L360 (21) · CBB61 450V 4UF L80 ×3 (25) · 6UF L80 ×3 (solo 3) · 100-K 1W L40 (12) · fusible 5x20 1A ×8 L10 (hay 492) · portafusible 5x20 ×6 L15. Sin jumpers. Total L1,050 sin el breaker de 3 polos (lo consiguen aparte). Respaldo si no hay 6 µF: 3 × 5 µF (L90).
 
