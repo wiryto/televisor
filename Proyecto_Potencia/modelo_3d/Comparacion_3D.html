@@ -131,7 +131,7 @@ summary{font:700 20px "Space Grotesk",Arial,sans-serif;cursor:pointer}
       <button type="button" class="big" id="bMax">Agrandar</button>
       <button type="button" data-p="general">Todo</button>
       <button type="button" data-p="breakers">Breakers</button>
-      <button type="button" data-p="reles">Relés y fusibles</button>
+      <button type="button" data-p="reles">Relés</button>
       <button type="button" data-p="caps">Capacitores</button>
       <button type="button" data-p="pzem">PZEM</button>
       <button type="button" data-p="placa">Placa</button>
@@ -196,14 +196,13 @@ const INFO = {
   caja:{e:{t:'Caja impresa',st:'queda',d:'La caja y el panel de atrás.'}, n:{t:'Caja impresa',st:'queda',d:'Se reutiliza tal cual. Los 6 capacitores nuevos caben en la bandeja de la izquierda.'}},
   toma3:{e:{t:'Toma trifásica',st:'queda',d:'L1, L2, L3 y tierra. No trae neutro.'}, n:{t:'Toma trifásica',st:'queda',d:'Igual: L1, L2, L3 y tierra, 208 V entre líneas. El neutro sale de la toma normal.'}},
   brk:{e:{t:'Breaker C16 de 3 polos',st:'queda',d:'Protección general.'}, n:{t:'Breaker C16 de 3 polos',st:'queda',d:'Protección general: si se baja, se apaga todo (motor y capacitores). Toque la palanca azul para subirlo o bajarlo.'}},
-  pzem:{e:{t:'PZEM 1 y su dona en L1',st:'queda',d:'Medía L1. En la caja no había neutro para el voltaje.'}, n:{t:'PZEM y dona en L1',st:'cambia',d:'La dona se queda en L1, antes de la derivación: mide motor y capacitores juntos. El voltaje va de L1 (con fusible de 1 A) al neutro de la toma normal. Datos por J4 (GPIO16/17) y 5 V por J3. Sin AC en sus bornes no responde: la LCD dice SIN LECTURA.'}},
+  pzem:{e:{t:'PZEM 1 y su dona en L1',st:'queda',d:'Medía L1. En la caja no había neutro para el voltaje.'}, n:{t:'PZEM y dona en L1',st:'cambia',d:'La dona se queda en L1, antes de la derivación: mide motor y capacitores juntos. El voltaje va de L1 al neutro de la toma normal. Datos por J4 (GPIO16/17) y 5 V por J3. Sin AC en sus bornes no responde: la LCD dice SIN LECTURA.'}},
   pzem2:{e:{t:'PZEM 2 y su dona en L2',st:'quita',d:'No respondía. Los valores del sensor 2 se inventaron a partir del sensor 1.'}, n:{st:'quita',d:'No se usa: queda de repuesto. Con un PZEM en L1 basta.',none:1}},
   bornera:{e:{t:'Bornera de derivación',st:'queda',d:'De aquí salían el motor y los relés.'}, n:{t:'Bornera de derivación',st:'queda',d:'De aquí salen el motor, el paso 1 (relés), el paso 2 (breaker) y el voltaje del PZEM.'}},
   ssr:{e:{t:'3 relés SSR-25 DA',st:'queda',d:'Uno por línea, manejados por el ESP32 desde J5, J6 y J7. Conectaban un solo banco: solo 2 estados, con o sin capacitores.'}, n:{t:'Paso 1: los mismos 3 relés',st:'queda',d:'Uno por fase: J5 → GPIO26 (L1), J6 → GPIO27 (L2), J7 → GPIO14 (L3). Encienden en las etapas 2 y 3. Peor caso al abrir ≈ 420 V; aguantan ≈ 537 V. El 4.º relé queda de repuesto.'}},
-  caps:{e:{t:'3 capacitores de 25 µF',st:'quita',d:'Demasiado grandes: ≈ 134 VAR por fase cuando el motor en vacío pide ≈ 60. El FP se vuelve capacitivo (≈ 0.16). Se guardan para la prueba con foco.'}, n:{t:'Paso 1: 3 × 4.5 µF',st:'nuevo',d:'CBB61 de 450 VAC, en estrella con el punto común suelto. Cada uno con su fusible de 1 A y una resistencia de 100 kΩ en paralelo.'}},
+  caps:{e:{t:'3 capacitores de 25 µF',st:'quita',d:'Demasiado grandes: ≈ 134 VAR por fase cuando el motor en vacío pide ≈ 60. El FP se vuelve capacitivo (≈ 0.16). Se guardan para la prueba con foco.'}, n:{t:'Paso 1: 3 × 4.5 µF',st:'nuevo',d:'CBB61 de 450 VAC, en estrella con el punto común suelto. Cada uno con una resistencia de 100 kΩ en paralelo.'}},
   caps2:{e:{st:'nuevo',d:'No tenían un segundo paso.',none:1}, n:{t:'Paso 2: 3 × 6 µF',st:'nuevo',d:'CBB61 de 450 VAC, en estrella con su propio punto común suelto. En la etapa 3 suman 10.5 µF por fase.'}},
   brk2:{e:{st:'nuevo',d:'No tenían.',none:1}, n:{t:'Breaker de 3 polos del paso 2',st:'nuevo',d:'Hace de interruptor del paso 2: no protege, conecta los 3 × 6 µF. Súbalo cuando la LCD dice «SUBA el breaker» (etapa 3). Toque la palanca azul para subirlo o bajarlo.'}},
-  fus:{e:{st:'nuevo',d:'No tenían fusibles, solo el breaker.',none:1}, n:{t:'Fusibles de 1 A',st:'nuevo',d:'Portafusibles con cable: uno antes de cada capacitor (6) y uno en el voltaje del PZEM.'}},
   res:{e:{st:'nuevo',d:'No tenían: los capacitores quedaban cargados.',none:1}, n:{t:'Resistencias de 100 kΩ 1 W',st:'nuevo',d:'Una en paralelo con cada capacitor para descargarlo. El código espera 15 s antes de volver a conectar un paso.'}},
   star:{e:{t:'Punto común',st:'duda',d:'No se sabe si los conectaron en estrella o en delta.'}, n:{t:'Punto común suelto',st:'nuevo',d:'Los 3 capacitores de cada paso se unen entre sí y nada más: no van al neutro ni a tierra.'}},
   placa:{e:{t:'Placa del grupo anterior',st:'queda',d:'ESP32, 2 TRIAC con MOC y borneras, con 120 V cerca del control.'}, n:{t:'Placa del grupo anterior',st:'queda',d:'Solo como tarjeta de 5 V: zócalos del ESP32, J3/J4 al PZEM y J5–J7 a los relés. Antes: limpiar el hollín y medir que no haya corto entre VIN y GND.'}},
@@ -222,7 +221,7 @@ const ROWS = [
   ['Capacitores','3 × 25 µF: el FP queda capacitivo','3 × 4.5 µF + 3 × 6 µF, en estrella con el punto común suelto'],
   ['Neutro','No había','Neutro de una toma normal, solo para el PZEM'],
   ['Descarga','No había','100 kΩ 1 W por capacitor y 15 s de espera'],
-  ['Protección','Solo el breaker C16','Breaker C16 + fusible de 1 A por capacitor y en el PZEM'],
+  ['Protección','Solo el breaker C16','El mismo breaker C16 (sin fusibles)'],
   ['Medición','2 PZEM, uno fallaba (datos inventados)','1 PZEM: L1–N, con la dona en L1 antes de los capacitores'],
   ['Pantalla','Sin pantalla','LCD 16×2: etapa, FP, V, I y P'],
   ['Placa','120 V en J1/J2 y J12/J13, junto al ESP32','Sin 120 V: solo 5 V (J3/J4 y J5–J7)']
@@ -240,9 +239,7 @@ function TN(k){
   if ((m = k.match(/^c1\.(\d)\.([AB])$/))) return `4.5 µF de ${LN[m[1]]}, ${m[2] === 'A' ? 'lado de la línea' : 'lado del punto común'}`;
   if ((m = k.match(/^c2\.(\d)\.([AB])$/))) return `6 µF de ${LN[m[1]]}, ${m[2] === 'A' ? 'lado de la línea' : 'lado del punto común'}`;
   if ((m = k.match(/^c25\.(\d)\.([AB])$/))) return `25 µF de ${LN[m[1]]}, ${m[2] === 'A' ? 'lado de la línea' : 'lado del punto común'}`;
-  if ((m = k.match(/^f1\.(\d)\.([ab])$/))) return `Fusible del paso 1 (${LN[m[1]]}), ${m[2] === 'a' ? 'entrada' : 'salida'}`;
-  if ((m = k.match(/^f2\.(\d)\.([ab])$/))) return `Fusible del paso 2 (${LN[m[1]]}), ${m[2] === 'a' ? 'entrada' : 'salida'}`;
-  return ({'born.PE':'Bornera tierra', 'fpz.a':'Fusible del PZEM, entrada', 'fpz.b':'Fusible del PZEM, salida', star1:'Punto común del paso 1', star2:'Punto común del paso 2', starE:'Punto común (¿estrella o delta?)',
+  return ({'born.PE':'Bornera tierra', star1:'Punto común del paso 1', star2:'Punto común del paso 2', starE:'Punto común (¿estrella o delta?)',
     'pz.CT1':'PZEM, borne de la dona', 'pz.CT2':'PZEM, borne de la dona', 'pz.N':'PZEM, borne N', 'pz.L':'PZEM, borne L', 'pz.5V':'PZEM, 5V y GND', 'pz.TX':'PZEM, TX y RX',
     'pz2.CT1':'PZEM 2, borne de la dona', 'pz2.CT2':'PZEM 2, borne de la dona', 'pz2.TX':'PZEM 2, TX y RX', dona1a:'Dona en L1', dona1b:'Dona en L1', dona2a:'Dona en L2', dona2b:'Dona en L2',
     J3:'J3 (VIN y GND)', J4:'J4 (RX2 y TX2)', J11:'J11 (GPIO4 y GPIO2)', 'J5+':'J5, GPIO26', 'J6+':'J6, GPIO27', 'J7+':'J7, GPIO14', 'J5-':'J5, GND', 'J6-':'J6, GND', 'J7-':'J7, GND',
@@ -308,13 +305,6 @@ function main(){
         S.add(g); flows.push({cv, key, len, n, dots, g, t:Math.random()});
       }
     }
-    P('fus'); const fusG = cur;
-    function fuse(a, b){
-      const A = new THREE.Vector3(...TP[a]), B = new THREE.Vector3(...TP[b]), d = B.clone().sub(A), len = d.length(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(.44, .44, len, 16), M('#1a1a1a', {})); m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.copy(q); m.castShadow = true; fusG.add(m);
-      const r = new THREE.Mesh(new THREE.CylinderGeometry(.47, .47, len * .2, 16), M('#c8ccd0', {metal:.6})); r.position.copy(m.position); r.quaternion.copy(q); fusG.add(r);
-      mini('1 A', null, [m.position.x, m.position.y + .8, m.position.z]);
-    }
     function tag(text, id, p, lo){
       const st = INFO[id][E ? 'e' : 'n'].st, el = document.createElement('button');
       el.type = 'button'; el.className = lo ? 'tag lo' : 'tag'; el.dataset.id = id; el.innerHTML = `<i style="background:${ST[st].c}"></i>${esc(text)}`;
@@ -347,9 +337,8 @@ function main(){
       BT2.forEach((x, i) => { tp('brk2.in.' + i, [x, 20.6, -6.2]); tp('brk2.out.' + i, [x, 11.4, -6.2]); });
       CAPZ.forEach((z, k) => {
         tp(`c1.${k}.A`, [-11, 6.9, z - .9]); tp(`c1.${k}.B`, [-11, 6.9, z + .9]); tp(`c2.${k}.A`, [-7, 7.5, z - .9]); tp(`c2.${k}.B`, [-7, 7.5, z + .9]);
-        const za = SSRZ[k] - 1.1; tp(`f1.${k}.a`, [1.4, 3.5, za]); tp(`f1.${k}.b`, [3.6, 3.5, za]); tp(`f2.${k}.a`, [3.4, 8.4, z - .9]); tp(`f2.${k}.b`, [1, 8.4, z - .9]);
       });
-      tp('star1', [-12.4, 9.4, 8.2]); tp('star2', [-6, 10.2, 8.4]); tp('fpz.a', [-1.8, 4.4, -6.4]); tp('fpz.b', [-1.8, 4.4, -8.6]);
+      tp('star1', [-12.4, 9.4, 8.2]); tp('star2', [-6, 10.2, 8.4]);
       tp('tn.N', [21.5, 3.6, -15.9]); tp('tn.usb', [26.5, 3.4, -15.6]); tp('usb', [15.95, 2.15, -.73]);
       tp('lcd.SDA', [7.6, 4.6, 11.1]); tp('lcd.SCL', [7.9, 4.6, 11.1]); tp('lcd.PWR', [8.2, 4.6, 11.1]); tp('zA11', [19.4, .7, -2]); tp('zA14', [20.2, .7, -2]);
     }
@@ -488,16 +477,13 @@ function main(){
 
     SSRZ.forEach((zs, k) => {
       const za = zs - 1.1, zb = zs + 1.1;
+      wire(`born.${k}`, `ssr.${k}.1`, [[1.5, 4.4, (BZ[k] + za) / 2], [4.4, 4, za]], LN[k], .2, 'p1');
       if (E){
         const tz = [-5.5, 0, 5.5][k];
-        wire(`born.${k}`, `ssr.${k}.1`, [[1.5, 4.4, (BZ[k] + za) / 2], [4.4, 4, za]], LN[k], .2, 'p1');
         wire(`ssr.${k}.2`, `c25.${k}.A`, [[4, 6.2, zb], [-3, 11.5, (zb + tz) / 2], [-8.6, 13, tz]], LN[k], .2, 'p1');
         wire(`c25.${k}.B`, 'starE', [[-8.2, 12.9, tz + 1]], 'lead', .13, 'p1');
       } else {
         const tz = CAPZ[k] - .9;
-        wire(`born.${k}`, `f1.${k}.a`, [[.4, 4.6, (BZ[k] + za) / 2]], LN[k], .2, 'p1');
-        fuse(`f1.${k}.a`, `f1.${k}.b`);
-        wire(`f1.${k}.b`, `ssr.${k}.1`, [[4.5, 3.9, za]], LN[k], .2, 'p1');
         wire(`ssr.${k}.2`, `c1.${k}.A`, [[4, 5.8, zb], [-2, 9, (zb + tz) / 2], [-6.5, 10, tz], [-10.6, 8.6, tz]], LN[k], .2, 'p1');
         wire(`c1.${k}.B`, 'star1', [[-11.5, 8.6, CAPZ[k] + 1.6]], 'lead', .13, 'p1');
       }
@@ -515,14 +501,10 @@ function main(){
       for (let i = 0; i < 3; i++){
         const x = BT2[i], tz = CAPZ[i] - .9;
         wire(`born.${i}`, `brk2.in.${i}`, [[2.4, 5.2, -6.4 + i * .15], [12.2, 5.8, -7.6], [12.6 + i * .45, 12, -8.2], [12.6 + i * .45, 21.8, -8.2], [x, 22.4, -7.2]], LN[i], .2, 'p2');
-        wire(`brk2.out.${i}`, `f2.${i}.a`, [[x, 9.6, -5.6], [(x + 3.4) / 2, 8.6, (-5.6 + tz) / 2]], LN[i], .2, 'p2');
-        fuse(`f2.${i}.a`, `f2.${i}.b`);
-        wire(`f2.${i}.b`, `c2.${i}.A`, [[-3.6, 8.2, tz], [-6.2, 8, tz]], LN[i], .2, 'p2');
+        wire(`brk2.out.${i}`, `c2.${i}.A`, [[x, 9.6, -5.6], [(x + 3.4) / 2, 8.6, (-5.6 + tz) / 2], [1, 8.4, tz], [-3.6, 8.2, tz], [-6.2, 8, tz]], LN[i], .2, 'p2');
         wire(`c2.${i}.B`, 'star2', [[-6.6, 9.4, CAPZ[i] + 1.6]], 'lead', .13, 'p2');
       }
-      wire('born.0', 'fpz.a', [[-1.6, 4, -5.8]], 'L1', .16);
-      fuse('fpz.a', 'fpz.b');
-      wire('fpz.b', 'pz.L', [[-.4, 4.9, -10]], 'L1', .16);
+      wire('born.0', 'pz.L', [[-1.6, 4, -5.8], [-1.8, 4.4, -7.5], [-.4, 4.9, -10]], 'L1', .16);
       wire('tn.N', 'pz.N', [[18, 1, -13.5], [14.6, 5.8, -10.4], [11.6, 6, -10.3], [3.4, 5, -10.3]], 'N', .2);
       wire('tn.usb', 'usb', [[25, 1.2, -12], [17, 1, -6], [15.1, 1.6, -.73]], 'usb', .16);
       wire('lcd.SDA', 'zA11', [[10.5, 6.4, 11.6], [14.6, 5.2, 9.6], [15, .6, 4], [18, .55, -1]], 'i2c', .12);
@@ -537,7 +519,7 @@ function main(){
       ['ESP32 ya no está', 'esp', [17.5, 3, -4.5]], ['TRIAC nunca disparó', 'triac', [26.5, 3.4, 1], 1], ['120 V en la placa', 'barr', [30.5, 3.2, 5.2]], ['Motor', 'motor', [-20, 14, 19], 1]
     ] : [
       ['Toma trifásica', 'toma3', [-24, 1, -15], 1], ['Breaker C16', 'brk', [-8.5, 23, -4.6], 1], ['Dona en L1 · PZEM', 'pzem', [5.6, 12.6, -8.6]], ['Breaker paso 2', 'brk2', [10.5, 23, -4.6]],
-      ['Paso 1 · 3 SSR', 'ssr', [7.5, 4.8, 9.6]], ['3 × 4.5 µF', 'caps', [-17, 3, 7]], ['3 × 6 µF', 'caps2', [-17, 5, -3]], ['Fusibles 1 A', 'fus', [1.2, 11.6, -1.5]],
+      ['Paso 1 · 3 SSR', 'ssr', [7.5, 4.8, 9.6]], ['3 × 4.5 µF', 'caps', [-17, 3, 7]], ['3 × 6 µF', 'caps2', [-17, 5, -3]],
       ['Punto común suelto', 'star', [-9.5, 12.4, 9.2]], ['ESP32 nuevo', 'esp', [17.5, 3, -4.5]], ['LCD 16×2', 'lcd', [5, 1.2, 13]], ['Sin 120 V', 'barr', [30.5, 3.2, 5.2], 1],
       ['Toma normal 120 V', 'toman', [24, 6.4, -17]], ['Motor', 'motor', [-20, 14, 19], 1]
     ];
@@ -650,7 +632,7 @@ function main(){
     if (!id){
       const txt = state.modo === 'comp' ? 'Izquierda: como lo hicieron. Derecha: como lo haremos. Las dos vistas se mueven juntas y al tocar una pieza se marca en las dos.'
         : state.modo === 'ellos' ? 'Un solo banco de 25 µF con 3 relés, 2 PZEM (uno fallaba), 120 V en la placa y sin pantalla, fusibles ni descarga.'
-        : 'Paso 1 con los 3 relés, paso 2 con un breaker a mano, un PZEM con neutro de la toma normal, LCD y fusibles.';
+        : 'Paso 1 con los 3 relés, paso 2 con un breaker a mano, un PZEM con neutro de la toma normal y la LCD.';
       el.innerHTML = `<h3>Toque una pieza o un cable</h3><p>${esc(txt)}</p><p>Al acercarse aparecen los nombres de cada borne (L1, 3 +, J5 GPIO26…); tóquelos para ver qué cables llegan ahí.</p>`; return;
     }
     const I = INFO[id];

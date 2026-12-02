@@ -15,15 +15,15 @@ Proyecto de la clase de Electrónica de Potencia (UNITEC). Un ESP32 lee el facto
 | 3 – Final | Subir el breaker de 3 polos → se suman 3 × 6 µF (10.5 µF por fase) | ≈ 0.95 | ≈ 0.99 |
 
 - **Motor:** YBP90-6Y5, 150 W, 220 V, 0.9 A, 50 Hz. **Medido en vacío:** 0.514 A en las 3 líneas, 204–207 V entre fases.
-- **Capacitores:** en estrella, con el punto común **suelto**. Cada uno lleva una resistencia de 100 kΩ 1 W en paralelo y un fusible de 1 A.
+- **Capacitores:** en estrella, con el punto común **suelto**. Cada uno lleva una resistencia de 100 kΩ 1 W en paralelo. **Sin fusibles:** el breaker C16 protege contra cortos.
 - **Relés:** 3 SSR-25 DA, uno por fase en el paso 1. Peor caso al abrir: ≈ 420 V (límite ≈ 537 V). El 4.º SSR queda de repuesto.
-- **Medición:** 1 PZEM con la dona en L1 antes de los capacitores. El voltaje va a L1 (con fusible de 1 A) y al **neutro de una toma normal de 120 V**, porque la toma trifásica del laboratorio no trae neutro.
+- **Medición:** 1 PZEM con la dona en L1 antes de los capacitores. El voltaje va a L1 y al **neutro de una toma normal de 120 V**, porque la toma trifásica del laboratorio no trae neutro.
 - **Control:** ESP32 NodeMcu-32 de 30 pines enchufado en la placa del grupo anterior. Relés en J5/J6/J7 (GPIO26/27/14), PZEM en J4 (RX2/TX2) y J3 (VIN/GND), LCD 16×2 I2C en GPIO21/22 (soldar 2 cables).
 
 ```
 Toma trifásica (L1, L2, L3, tierra) → breaker C16 → dona del PZEM en L1 → derivación
-   ├─ Paso 1: fusible → relé SSR → 4.5 µF (×3, punto común suelto)
-   ├─ Paso 2: breaker 3P → fusible → 6 µF (×3, punto común suelto)
+   ├─ Paso 1: relé SSR → 4.5 µF (×3, punto común suelto)
+   ├─ Paso 2: breaker 3P → 6 µF (×3, punto común suelto)
    └─ Motor (L1, L2, L3 + tierra)
 Toma normal 120 V → neutro → PZEM (borne N) · cargador USB → ESP32
 ```
@@ -45,7 +45,7 @@ Toma normal 120 V → neutro → PZEM (borne N) · cargador USB → ESP32
 
 ## Pendiente
 
-1. Comprar (los capacitores de 6 µF primero: quedan 3 en C&D) y conseguir el breaker de 3 polos y el enchufe para el neutro.
+1. Comprar en C&D (L910: ESP32, 3 × 6 µF, 3 × 4.5 µF y 100 kΩ; los de 6 µF primero, quedan 3), más cable y un enchufe para el neutro. El breaker de 3 polos ya lo tienen.
 2. Limpiar la placa, revisar continuidad y que no haya corto entre VIN y GND, y quitar los cables de 120 V de las barreras.
 3. Cargar el código en el ESP32 y probar sin 120 V (BOOT 3 s = modo prueba).
 4. Armar la potencia y probar las 3 etapas con el motor, comparando la LCD con la pinza.
