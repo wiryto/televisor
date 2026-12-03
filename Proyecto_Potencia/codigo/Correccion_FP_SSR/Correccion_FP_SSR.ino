@@ -1,5 +1,5 @@
 /*
-  Correccion del factor de potencia de un motor trifasico - 3 etapas (v3.1)
+  Correccion del factor de potencia de un motor trifasico - 3 etapas (v3.2: PZEM entre L1 y L2, sin neutro)
   Funciona con ARDUINO UNO o con el ESP32 de la placa del grupo anterior.
   Medicion: PZEM-004T v3 · Conmutacion: 6 SSR-25 DA (3 por paso, uno por fase) · Pantalla: LCD 16x2 I2C
   Electronica de Potencia, UNITEC
@@ -65,6 +65,14 @@ const float VUELTAS_DONA = 1.0;                 // si el cable de L1 pasa N vece
                                                 // (motor chico: 5 vueltas mejoran la precision)
 const float P_MOTOR_APAGADO_W = 3.0;            // P de L1 menor a esto = motor apagado
                                                 // (el motor de 150 W en vacio consume ~12 W por fase)
+// La toma trifasica del laboratorio NO trae neutro (3 fases + tierra):
+//   true  -> el voltaje del PZEM va entre L1 y L2 (~206 V). La CORRIENTE de L1 es correcta;
+//            P y FP del PZEM NO valen (desfase de 30 grados), asi que la LCD muestra la corriente
+//            y el FP se mide con el analizador trifasico del laboratorio.
+//   false -> el voltaje del PZEM va entre L1 y un NEUTRO de la misma alimentacion: muestra FP.
+const bool PZEM_ENTRE_LINEAS = true;
+const float I_MOTOR_APAGADO_A = 0.03;           // con PZEM entre lineas: I de L1 menor a esto = motor apagado
+                                                // (en vacio y etapa 3 todavia pasan ~0.11 A)
 const uint8_t FALLAS_MAX = 3;                   // lecturas seguidas fallidas antes de soltar los pasos
 // OPCION B: el paso 2 (3 x 6 uF) se conecta A MANO con un breaker de 3 polos.
 //   true  -> el Arduino solo maneja el paso 1 (3 SSR); en la etapa 3 pide subir el breaker.
@@ -143,7 +151,8 @@ void leerPZEM() {
     V = v; I = i / VUELTAS_DONA; P = p / VUELTAS_DONA; FP = fp;
   }
   sinLectura = (fallas >= FALLAS_MAX);
-  motorApagado = !sinLectura && !isnan(P) && (P < P_MOTOR_APAGADO_W);
+  if (PZEM_ENTRE_LINEAS) motorApagado = !sinLectura && !isnan(I) && (I < I_MOTOR_APAGADO_A);
+  else                   motorApagado = !sinLectura && !isnan(P) && (P < P_MOTOR_APAGADO_W);
 }
 
 // ---------- pantalla ----------
@@ -165,12 +174,14 @@ void mostrar() {
     }
   }
 
-  // linea 1
-  dtostrf(FP, 4, 2, a);
+  // linea 1 (con PZEM entre lineas se muestra la corriente de L1 en vez del FP)
+  if (PZEM_ENTRE_LINEAS) { dtostrf(I, 4, 2, a); strcat(a, "A"); }
+  else                   { dtostrf(FP, 4, 2, a); }
+  const char *et = PZEM_ENTRE_LINEAS ? "I" : "FP";
   if (falta > 0 && (modoPrueba || !(sinLectura || motorApagado))) {
     snprintf(l1, sizeof(l1), "E%d espere %lus", etapa, (falta + 999) / 1000);
   } else if (modoPrueba) {
-    if (lecturaOK) snprintf(l1, sizeof(l1), "PRUEBA E%d FP%s", etapa, a);
+    if (lecturaOK) snprintf(l1, sizeof(l1), "PRUEBA E%d %s%s", etapa, et, a);
     else           snprintf(l1, sizeof(l1), "PRUEBA Etapa %d", etapa);
   } else if (sinLectura) {
     snprintf(l1, sizeof(l1), "E%d SIN LECTURA", etapa);
@@ -179,12 +190,15 @@ void mostrar() {
   } else if (motorApagado) {
     snprintf(l1, sizeof(l1), "E%d MOTOR APAGADO", etapa);
   } else {
-    snprintf(l1, sizeof(l1), "Etapa %d FP%s", etapa, a);
+    snprintf(l1, sizeof(l1), "Etapa %d %s%s", etapa, et, a);
   }
 
   // linea 2
   if (tAviso != 0 && millis() - tAviso < AVISO_MS) {
     snprintf(l2, sizeof(l2), "%s", aviso);
+  } else if (lecturaOK && PZEM_ENTRE_LINEAS) {
+    dtostrf(V, 3, 0, a);
+    snprintf(l2, sizeof(l2), "%sV L1-L2 P1:%s", a, pasoEncendido[0] ? "SI" : "NO");
   } else if (lecturaOK) {
     dtostrf(V, 3, 0, a);
     dtostrf(I, 4, 2, b);
@@ -211,7 +225,8 @@ void imprimirSerie() {
   Serial.print(F(" A  P=")); Serial.print(P, 1);
   Serial.print(F(" W  FP=")); Serial.print(FP, 2);
   Serial.print(F("  paso1=")); Serial.print(pasoEncendido[0]);
-  Serial.print(F(" paso2=")); Serial.println(pasoEncendido[1]);
+  Serial.print(F(" paso2=")); Serial.print(pasoEncendido[1]);
+  Serial.println(PZEM_ENTRE_LINEAS ? F("  (V entre L1-L2: P y FP no validos, solo I)") : F(""));
 }
 
 // ---------- entradas ----------

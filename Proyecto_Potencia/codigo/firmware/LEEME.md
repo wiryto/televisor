@@ -1,6 +1,6 @@
 # Cargar el ESP32 sin instalar nada (desde Chrome o Edge)
 
-`Correccion_FP_SSR_ESP32.bin` es el código ya compilado (2-dic-2026, núcleo esp32 4.0.0, placa "ESP32 Dev Module").
+`Correccion_FP_SSR_ESP32.bin` es el código ya compilado (v3.2, 3-dic-2026: PZEM entre L1 y L2; núcleo esp32 4.0.0, placa "ESP32 Dev Module").
 Se carga entero en la dirección **0x0**.
 
 1. Conecte el ESP32 solo por USB (sin la placa).

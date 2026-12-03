@@ -150,7 +150,6 @@ summary{font:700 20px "Space Grotesk",Arial,sans-serif;cursor:pointer}
         <li><span class="sw" style="background:#1f5fbf"></span>L1</li>
         <li><span class="sw" style="background:#c62828"></span>L2</li>
         <li><span class="sw" style="background:#26282c"></span>L3</li>
-        <li><span class="sw" style="background:#f4f4f4"></span>Neutro</li>
         <li><span class="sw" style="background:#2e9d3e"></span>Tierra</li>
         <li><span class="sw" style="background:#ff8c1a"></span>Señal a los relés</li>
         <li><span class="sw" style="background:#8e44ad"></span>PZEM ↔ placa</li>
@@ -177,7 +176,7 @@ summary{font:700 20px "Space Grotesk",Arial,sans-serif;cursor:pointer}
     <p class="note">Cada cable del modelo, de dónde sale y a dónde llega. Sirve para revisar con el multímetro en continuidad, con todo desenchufado. <span id="chk" class="ok"></span></p>
     <div class="scroll"><table class="stack"><thead><tr><th>Cable</th><th>Desde</th><th>Hasta</th></tr></thead><tbody id="tbNet"></tbody></table></div>
   </details>
-  <p class="note">FP y corriente son estimados por fase con lo medido en vacío (119 V, 0.514 A) y, con carga, P ≈ 74 W y Q ≈ 65 VAR. La LCD sigue la lógica del código: lee el PZEM cada segundo, avisa «SUBA/BAJE el breaker» por 5 s, espera 15 s antes de reconectar el paso 1 y apaga los relés si no hay lectura. Los recorridos de los cables son aproximados, según las fotos. Para apagar: bajar el breaker del paso 2, pasar a la etapa 1 y después bajar el C16.</p>
+  <p class="note">FP y corriente son estimados por fase con lo medido en vacío (119 V, 0.514 A) y, con carga, P ≈ 74 W y Q ≈ 65 VAR. Sin neutro, el PZEM va entre L1 y L2: la LCD muestra la corriente de L1 y el FP se lee en el analizador trifásico del laboratorio. La LCD sigue la lógica del código: lee el PZEM cada segundo, avisa «SUBA/BAJE el breaker» por 5 s, espera 15 s antes de reconectar el paso 1 y apaga los relés si no hay lectura. Los recorridos de los cables son aproximados, según las fotos. Para apagar: bajar el breaker del paso 2, pasar a la etapa 1 y después bajar el C16.</p>
 </div></section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -196,7 +195,7 @@ const INFO = {
   caja:{e:{t:'Caja impresa',st:'queda',d:'La caja y el panel de atrás.'}, n:{t:'Caja impresa',st:'queda',d:'Se reutiliza tal cual. Los 6 capacitores nuevos caben en la bandeja de la izquierda.'}},
   toma3:{e:{t:'Toma trifásica',st:'queda',d:'L1, L2, L3 y tierra. No trae neutro.'}, n:{t:'Toma trifásica',st:'queda',d:'Igual: L1, L2, L3 y tierra, 208 V entre líneas. El neutro sale de la toma normal.'}},
   brk:{e:{t:'Breaker C16 de 3 polos',st:'queda',d:'Protección general.'}, n:{t:'Breaker C16 de 3 polos',st:'queda',d:'Protección general: si se baja, se apaga todo (motor y capacitores). Toque la palanca azul para subirlo o bajarlo.'}},
-  pzem:{e:{t:'PZEM 1 y su dona en L1',st:'queda',d:'Medía L1. En la caja no había neutro para el voltaje.'}, n:{t:'PZEM y dona en L1',st:'cambia',d:'La dona se queda en L1, antes de la derivación: mide motor y capacitores juntos. El voltaje va de L1 al neutro de la toma normal. Datos por J4 (GPIO16/17) y 5 V por J3. Sin AC en sus bornes no responde: la LCD dice SIN LECTURA.'}},
+  pzem:{e:{t:'PZEM 1 y su dona en L1',st:'queda',d:'Medía L1. En la caja no había neutro para el voltaje.'}, n:{t:'PZEM y dona en L1',st:'cambia',d:'La dona se queda en L1, antes de la derivación: mide motor y capacitores juntos. La toma trifásica no trae neutro: el voltaje va entre L1 y L2 (≈ 206 V), así que la corriente es correcta pero su FP no; el FP se mide con el analizador trifásico del laboratorio. Datos por J4 (GPIO16/17) y 5 V por J3. Sin AC en sus bornes no responde: la LCD dice SIN LECTURA.'}},
   pzem2:{e:{t:'PZEM 2 y su dona en L2',st:'quita',d:'No respondía. Los valores del sensor 2 se inventaron a partir del sensor 1.'}, n:{st:'quita',d:'No se usa: queda de repuesto. Con un PZEM en L1 basta.',none:1}},
   bornera:{e:{t:'Bornera de derivación',st:'queda',d:'De aquí salían el motor y los relés.'}, n:{t:'Bornera de derivación',st:'queda',d:'De aquí salen el motor, el paso 1 (relés), el paso 2 (breaker) y el voltaje del PZEM.'}},
   ssr:{e:{t:'3 relés SSR-25 DA',st:'queda',d:'Uno por línea, manejados por el ESP32 desde J5, J6 y J7. Conectaban un solo banco: solo 2 estados, con o sin capacitores.'}, n:{t:'Paso 1: los mismos 3 relés',st:'queda',d:'Uno por fase: J5 → GPIO26 (L1), J6 → GPIO27 (L2), J7 → GPIO14 (L3). Encienden en las etapas 2 y 3. Peor caso al abrir ≈ 420 V; aguantan ≈ 537 V. El 4.º relé queda de repuesto.'}},
@@ -210,7 +209,7 @@ const INFO = {
   triac:{e:{t:'2 TRIAC con MOC',st:'sinuso',d:'Nunca dispararon: el LED del MOC tenía 100 kΩ (0.02 mA en vez de 15 mA). La compuerta con 1 Ω y el snubber de 100 pF también estaban mal.'}, n:{t:'TRIAC y MOC',st:'sinuso',d:'Se quedan soldados pero sin uso: los relés hacen ese trabajo.'}},
   barr:{e:{t:'Barreras con 120 V',st:'quita',d:'L1 y L2 entraban a J1/J2, junto al ESP32 y sin separación. Ahí están las zonas quemadas.'}, n:{t:'Barreras J1/J2 y J12/J13',st:'sinuso',d:'Sin cables: nada de 120 V en la placa.'}},
   lcd:{e:{st:'nuevo',d:'No tenían pantalla.',none:1}, n:{t:'LCD 16×2 I2C',st:'nuevo',d:'Arriba: etapa y FP. Abajo: V, I y P de L1 o el aviso del breaker. SDA y SCL soldados por debajo al zócalo A (agujeros 11 y 14); VCC y GND en J3.'}},
-  toman:{e:{st:'nuevo',d:'No había neutro.',none:1}, n:{t:'Toma normal de 120 V',st:'nuevo',d:'Su neutro va al borne N del PZEM y ahí se enchufa el cargador del ESP32. Su fase no se usa (aislarla). Antes, medir: neutro–tierra ≈ 0 V y neutro–L1 ≈ 119 V.'}},
+  toman:{e:{st:'nuevo',d:'No había neutro.',none:1}, n:{t:'Toma normal de 120 V',st:'nuevo',d:'Solo para el cargador del ESP32. Su neutro NO se conecta al PZEM: es de otro circuito (la toma naranja puede ser regulada).'}},
   motor:{e:{t:'Motor trifásico',st:'queda',d:'Motor del laboratorio.'}, n:{t:'Motor YBP90-6Y5 · 150 W',st:'queda',d:'Medido en vacío: 0.514 A en las 3 líneas y 204–207 V entre fases. FP ≈ 0.20 en vacío y ≈ 0.75 con carga (estimado).'}}
 };
 
@@ -219,10 +218,10 @@ const ROWS = [
   ['Relés','3 SSR y un solo banco: 2 estados','Los mismos 3 SSR (paso 1) + breaker de 3 polos a mano (paso 2): 3 etapas'],
   ['Breakers','Solo el C16 general','C16 general + breaker de 3 polos que hace de interruptor del paso 2'],
   ['Capacitores','3 × 25 µF: el FP queda capacitivo','3 × 4.5 µF + 3 × 6 µF, en estrella con el punto común suelto'],
-  ['Neutro','No había','Neutro de una toma normal, solo para el PZEM'],
+  ['Neutro','No había','No se usa: el PZEM mide entre L1 y L2'],
   ['Descarga','No había','100 kΩ 1 W por capacitor y 15 s de espera'],
   ['Protección','Solo el breaker C16','El mismo breaker C16 (sin fusibles)'],
-  ['Medición','2 PZEM, uno fallaba (datos inventados)','1 PZEM: L1–N, con la dona en L1 antes de los capacitores'],
+  ['Medición','2 PZEM, uno fallaba (datos inventados)','1 PZEM con la dona en L1 antes de los capacitores (corriente) + analizador trifásico del laboratorio (FP)'],
   ['Pantalla','Sin pantalla','LCD 16×2: etapa, FP, V, I y P'],
   ['Placa','120 V en J1/J2 y J12/J13, junto al ESP32','Sin 120 V: solo 5 V (J3/J4 y J5–J7)']
 ];
@@ -240,7 +239,7 @@ function TN(k){
   if ((m = k.match(/^c2\.(\d)\.([AB])$/))) return `6 µF de ${LN[m[1]]}, ${m[2] === 'A' ? 'lado de la línea' : 'lado del punto común'}`;
   if ((m = k.match(/^c25\.(\d)\.([AB])$/))) return `25 µF de ${LN[m[1]]}, ${m[2] === 'A' ? 'lado de la línea' : 'lado del punto común'}`;
   return ({'born.PE':'Bornera tierra', star1:'Punto común del paso 1', star2:'Punto común del paso 2', starE:'Punto común (¿estrella o delta?)',
-    'pz.CT1':'PZEM, borne de la dona', 'pz.CT2':'PZEM, borne de la dona', 'pz.N':'PZEM, borne N', 'pz.L':'PZEM, borne L', 'pz.5V':'PZEM, 5V y GND', 'pz.TX':'PZEM, TX y RX',
+    'pz.CT1':'PZEM, borne de la dona', 'pz.CT2':'PZEM, borne de la dona', 'pz.N':'PZEM, borne N (aquí va L2)', 'pz.L':'PZEM, borne L', 'pz.5V':'PZEM, 5V y GND', 'pz.TX':'PZEM, TX y RX',
     'pz2.CT1':'PZEM 2, borne de la dona', 'pz2.CT2':'PZEM 2, borne de la dona', 'pz2.TX':'PZEM 2, TX y RX', dona1a:'Dona en L1', dona1b:'Dona en L1', dona2a:'Dona en L2', dona2b:'Dona en L2',
     J3:'J3 (VIN y GND)', J4:'J4 (RX2 y TX2)', J11:'J11 (GPIO4 y GPIO2)', 'J5+':'J5, GPIO26', 'J6+':'J6, GPIO27', 'J7+':'J7, GPIO14', 'J5-':'J5, GND', 'J6-':'J6, GND', 'J7-':'J7, GND',
     J1:'Barrera J1 de la placa', J2:'Barrera J2 de la placa', zA11:'Zócalo A, agujero 11 (GPIO21 = SDA)', zA14:'Zócalo A, agujero 14 (GPIO22 = SCL)', usb:'USB del ESP32',
@@ -371,7 +370,7 @@ function main(){
       plane(3.2, 1.1, tx(['PZEM-004T'], {bg:'#3f9f78', fg:'#fff', fs:40}), x + 1.4, 2.61, -8.2, [-Math.PI / 2, 0, 0]);
     }
     P('pzem'); dona(3); pzemB(1);
-    mini('CT', 'pz.CT1'); mini('CT', 'pz.CT2'); mini('N', 'pz.N'); mini('L', 'pz.L'); mini('5V·GND', 'pz.5V', [2.6, 4.2, -6.6]); mini('TX·RX', 'pz.TX', [4.4, 4.2, -6.6]); mini('dona L1', 'dona1a', [3, 19.2, -7]);
+    mini('CT', 'pz.CT1'); mini('CT', 'pz.CT2'); mini('N ← L2', 'pz.N'); mini('L', 'pz.L'); mini('5V·GND', 'pz.5V', [2.6, 4.2, -6.6]); mini('TX·RX', 'pz.TX', [4.4, 4.2, -6.6]); mini('dona L1', 'dona1a', [3, 19.2, -7]);
     if (E){ P('pzem2'); dona(8.5); pzemB(9); mini('dona L2', 'dona2a', [8.5, 19.2, -7]); mini('TX·RX', 'pz2.TX', [11.6, 4.2, -6.6]); }
     let h2 = null;
     if (!E){
@@ -448,8 +447,8 @@ function main(){
     if (!E){
       P('toman');
       box(11, 2.4, 4.6, '#f4f4f2', 24, 1.2, -17); box(1.2, .05, .5, '#333', 21.5, 2.43, -17); box(1.2, .05, .5, '#333', 26.5, 2.43, -17);
-      box(2.2, 2.4, 2, '#222', 21.5, 3.6, -17); box(2.6, 2.6, 2.6, '#f2f2f2', 26.5, 3.7, -17);
-      mini('N', 'tn.N', [21.5, 5.3, -17]); mini('USB 5 V', 'tn.usb', [26.5, 5.5, -17]);
+      box(2.6, 2.6, 2.6, '#f2f2f2', 26.5, 3.7, -17);
+      mini('USB 5 V', 'tn.usb', [26.5, 5.5, -17]);
       P('lcd');
       box(8, 3.6, .16, '#2e7d32', 5, 3.2, 11.08); box(7.1, 2.5, .4, '#111', 5, 3.2, 11.36);
       lcdCv = document.createElement('canvas'); lcdCv.width = 512; lcdCv.height = 128; lcdTx = new THREE.CanvasTexture(lcdCv);
@@ -505,7 +504,7 @@ function main(){
         wire(`c2.${i}.B`, 'star2', [[-6.6, 9.4, CAPZ[i] + 1.6]], 'lead', .13, 'p2');
       }
       wire('born.0', 'pz.L', [[-1.6, 4, -5.8], [-1.8, 4.4, -7.5], [-.4, 4.9, -10]], 'L1', .16);
-      wire('tn.N', 'pz.N', [[18, 1, -13.5], [14.6, 5.8, -10.4], [11.6, 6, -10.3], [3.4, 5, -10.3]], 'N', .2);
+      wire('born.1', 'pz.N', [[-1.4, 4.2, -4.4], [-1.2, 4.8, -8], [.2, 4.6, -9.9]], 'L2', .16);
       wire('tn.usb', 'usb', [[25, 1.2, -12], [17, 1, -6], [15.1, 1.6, -.73]], 'usb', .16);
       wire('lcd.SDA', 'zA11', [[10.5, 6.4, 11.6], [14.6, 5.2, 9.6], [15, .6, 4], [18, .55, -1]], 'i2c', .12);
       wire('lcd.SCL', 'zA14', [[10.8, 6.6, 11.4], [14.9, 5.4, 9.2], [15.3, .6, 3.6], [18.6, .55, -1.2]], 'i2c', .12);
@@ -561,9 +560,9 @@ function main(){
     else if (sinL) l1 = `E${e} SIN LECTURA`;
     else if (!ok) l1 = `Etapa ${e}`;
     else if (motOff) l1 = `E${e} MOTOR APAGADO`;
-    else l1 = `Etapa ${e} FP${f2(ctl.rd.FP)}`;
+    else l1 = `Etapa ${e} I${f2(ctl.rd.I)}A`;
     if (now - ctl.tAv < 5000) l2 = ctl.aviso;
-    else if (ok) l2 = `${Math.round(ctl.rd.V)}V ${f2(ctl.rd.I)}A ${fW(ctl.rd.P)}`;
+    else if (ok) l2 = `206V L1-L2 P1:${ctl.on1 ? 'SI' : 'NO'}`;
     else if (sinL) l2 = 'Revisar PZEM';
     else l2 = 'Leyendo PZEM...';
     return [l1, l2];
@@ -585,7 +584,8 @@ function main(){
     const r0 = state.c16 ? `<b>${state.rel ? 'Con 3 × 25 µF' : 'Sin capacitores'}</b>: FP ≈ ${f2(re.fp)}${re.cap ? ' capacitivo' : ''} · ${f2(re.i)} A<small>Sin pantalla. Solo 2 estados${state.rel ? '; 25 µF se pasa de lo que pide el motor' : ''}.</small>`
       : `<b>Breaker C16 abajo</b>: todo apagado.<small>Sin pantalla. Solo 2 estados.</small>`;
     const uF = (state.c16 && ctl.on1 ? 4.5 : 0) + (state.c16 && state.b2 ? 6 : 0);
-    let s = `Relés del paso 1: ${ctl.on1 ? 'SÍ' : 'NO'} · Breaker del paso 2: ${state.b2 ? 'ARRIBA' : 'ABAJO'} · ${uF} µF por fase`;
+    const rr = calc(state.carga, uF);
+    let s = `Relés del paso 1: ${ctl.on1 ? 'SÍ' : 'NO'} · Breaker del paso 2: ${state.b2 ? 'ARRIBA' : 'ABAJO'} · ${uF} µF por fase · FP en el analizador ≈ ${state.c16 ? f2(rr.fp) : '—'}`;
     let w = '';
     if (!state.c16 && state.warn) w = 'Se bajó el C16 con capacitores conectados. Orden para apagar: breaker del paso 2 abajo → etapa 1 → C16 abajo.';
     else if (!state.c16) w = 'C16 abajo: motor y capacitores sin tensión. El ESP32 sigue prendido por el USB.';
