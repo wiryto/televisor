@@ -20,7 +20,7 @@ pdfmetrics.registerFontFamily("Mono", normal="Mono", bold="Mono-Bold")
 
 AZUL = colors.HexColor("#1F4E9A")
 FONDO = colors.HexColor("#F7F7FB")
-TAM = 6.0
+TAM = 4.8
 ANCHO_T = 85.6 * mm
 ALTO_T = 54 * mm
 BARRA = 10
