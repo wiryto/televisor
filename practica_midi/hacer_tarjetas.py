@@ -79,7 +79,7 @@ def mejor_tabla(trozo):
     mejor = None
     for columnas in range(1, 6):
         ancho_col = ANCHO_T / columnas - 3.5
-        tam = 8.0
+        tam = 3.8
         while tam >= 2.0:
             if ancho_col / (0.6 * tam) >= largo:
                 t = armar(trozo, columnas, tam)
