@@ -20,12 +20,12 @@ pdfmetrics.registerFontFamily("Mono", normal="Mono", bold="Mono-Bold")
 
 AZUL = colors.HexColor("#1F4E9A")
 FONDO = colors.HexColor("#F7F7FB")
-TAM = 6.5
+TAM = 4.8
 
-titulo = ParagraphStyle("t", fontName="Carlito-Bold", fontSize=13, leading=15, alignment=TA_CENTER,
+titulo = ParagraphStyle("t", fontName="Carlito-Bold", fontSize=11, leading=13, alignment=TA_CENTER,
                         textColor=AZUL)
-cabeza = ParagraphStyle("c", fontName="Carlito-Bold", fontSize=10, leading=12, textColor=colors.white)
-codigo = ParagraphStyle("code", fontName="Mono", fontSize=TAM, leading=TAM * 1.3)
+cabeza = ParagraphStyle("c", fontName="Carlito-Bold", fontSize=8, leading=9.5, textColor=colors.white)
+codigo = ParagraphStyle("code", fontName="Mono", fontSize=TAM, leading=TAM * 1.2)
 
 PALABRAS = {"module", "endmodule", "input", "output", "reg", "wire", "initial", "begin", "end",
             "always", "posedge", "negedge", "if", "else", "case", "endcase", "assign"}
@@ -83,7 +83,7 @@ def caja(nombre, archivo, columnas, ancho):
 
 def main():
     margen = 0.35 * inch
-    W = letter[0] - 2 * margen
+    W = 430
     sep = 8
     doc = SimpleDocTemplate(SALIDA, pagesize=letter, leftMargin=margen, rightMargin=margen,
                             topMargin=margen, bottomMargin=margen, title="Práctica de Verilog - MIDI")
