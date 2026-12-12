@@ -199,3 +199,139 @@ La alarma suena y el LED prende durante todo el minuto que coincide. Al minuto s
 | Esperar al minuto siguiente | Se apaga sola |
 | Alarma a las 03:15 | Queda apagada a las 13:15 y a las 23:15 |
 | Medir el voltaje entre los pines 14 y 7 de cada chip | Entre 4.75 y 5.25 V |
+
+## Versión con 74LS86 + 74LS04 + 74LS08 (la que estás armando)
+
+Esta versión reemplaza los 4077 de la etapa 2. Cada bit pasa por un XOR (74LS86) y luego por un NOT (74LS04): el resultado es 1 cuando el bit de la alarma y el del reloj son iguales. Después, los AND (74LS08) juntan los 13 resultados y dan la señal ALARMA.
+
+- Se usan 10 chips: 4 × 74LS86, 3 × 74LS04 y 3 × 74LS08. Si tienes más chips puestos, los que sobran se pueden quitar.
+- Ponle a cada chip una cinta con su nombre (X1 a X4, N1 a N3, Y1 a Y3).
+- El 74HCT86 del reloj ya no se usa: déjalo con sus pines a GND, como estaba.
+- Los 13 cables que salen del reloj llegan a los XOR (ver la columna "Reloj").
+- Las imágenes `fotos_marcadas/5_xor_74LS86.png`, `6_not_74LS04.png` y `7_and_74LS08.png` muestran lo mismo dibujado.
+
+### X1 · 74LS86 · Minutos unidades
+
+| Pin | Conecta con | Pin | Conecta con |
+|---|---|---|---|
+| 1 | Alarma contador 4 pin 12 | 14 | +5 V |
+| 2 | Reloj #4 pin 12 | 13 | Reloj #4 pin 11 |
+| 3 | → N1 pin 1 | 12 | Alarma contador 4 pin 11 |
+| 4 | Alarma contador 4 pin 9 | 11 | → N1 pin 9 |
+| 5 | Reloj #4 pin 9 | 10 | Reloj #4 pin 8 |
+| 6 | → N1 pin 3 | 9 | Alarma contador 4 pin 8 |
+| 7 | GND | 8 | → N1 pin 5 |
+
+### X2 · 74LS86 · Minutos decenas + horas decenas QA
+
+| Pin | Conecta con | Pin | Conecta con |
+|---|---|---|---|
+| 1 | Alarma contador 3 pin 12 | 14 | +5 V |
+| 2 | Reloj #3 pin 12 | 13 | Reloj #1 pin 12 |
+| 3 | → N1 pin 11 | 12 | Alarma contador 1 pin 12 |
+| 4 | Alarma contador 3 pin 9 | 11 | → N2 pin 3 |
+| 5 | Reloj #3 pin 9 | 10 | Reloj #3 pin 8 |
+| 6 | → N1 pin 13 | 9 | Alarma contador 3 pin 8 |
+| 7 | GND | 8 | → N2 pin 1 |
+
+### X3 · 74LS86 · Horas unidades
+
+| Pin | Conecta con | Pin | Conecta con |
+|---|---|---|---|
+| 1 | Alarma contador 2 pin 12 | 14 | +5 V |
+| 2 | Reloj #2 pin 12 | 13 | Reloj #2 pin 11 |
+| 3 | → N2 pin 5 | 12 | Alarma contador 2 pin 11 |
+| 4 | Alarma contador 2 pin 9 | 11 | → N2 pin 13 |
+| 5 | Reloj #2 pin 9 | 10 | Reloj #2 pin 8 |
+| 6 | → N2 pin 9 | 9 | Alarma contador 2 pin 8 |
+| 7 | GND | 8 | → N2 pin 11 |
+
+### X4 · 74LS86 · Horas decenas QB (solo usa 1 compuerta)
+
+| Pin | Conecta con | Pin | Conecta con |
+|---|---|---|---|
+| 1 | Alarma contador 1 pin 9 | 14 | +5 V |
+| 2 | Reloj #1 pin 9 | 13 | GND (no se usa) |
+| 3 | → N3 pin 1 | 12 | GND (no se usa) |
+| 4 | GND (no se usa) | 11 | sin conectar |
+| 5 | GND (no se usa) | 10 | GND (no se usa) |
+| 6 | sin conectar | 9 | GND (no se usa) |
+| 7 | GND | 8 | sin conectar |
+
+### N1 · 74LS04 · Invierte las salidas de X1 y 2 de X2
+
+| Pin | Conecta con | Pin | Conecta con |
+|---|---|---|---|
+| 1 | ← X1 pin 3 | 14 | +5 V |
+| 2 | → Y1 pin 1 | 13 | ← X2 pin 6 |
+| 3 | ← X1 pin 6 | 12 | → Y1 pin 13 |
+| 4 | → Y1 pin 2 | 11 | ← X2 pin 3 |
+| 5 | ← X1 pin 8 | 10 | → Y1 pin 12 |
+| 6 | → Y1 pin 4 | 9 | ← X1 pin 11 |
+| 7 | GND | 8 | → Y1 pin 5 |
+
+### N2 · 74LS04 · Invierte 2 de X2 y las de X3
+
+| Pin | Conecta con | Pin | Conecta con |
+|---|---|---|---|
+| 1 | ← X2 pin 8 | 14 | +5 V |
+| 2 | → Y2 pin 2 | 13 | ← X3 pin 11 |
+| 3 | ← X2 pin 11 | 12 | → Y2 pin 10 |
+| 4 | → Y3 pin 1 | 11 | ← X3 pin 8 |
+| 5 | ← X3 pin 3 | 10 | → Y2 pin 9 |
+| 6 | → Y2 pin 4 | 9 | ← X3 pin 6 |
+| 7 | GND | 8 | → Y2 pin 5 |
+
+### N3 · 74LS04 · Solo usa 1 inversor
+
+| Pin | Conecta con | Pin | Conecta con |
+|---|---|---|---|
+| 1 | ← X4 pin 3 | 14 | +5 V |
+| 2 | → Y3 pin 2 | 13 | GND (no se usa) |
+| 3 | GND (no se usa) | 12 | sin conectar |
+| 4 | sin conectar | 11 | GND (no se usa) |
+| 5 | GND (no se usa) | 10 | sin conectar |
+| 6 | sin conectar | 9 | GND (no se usa) |
+| 7 | GND | 8 | sin conectar |
+
+### Y1 · 74LS08 · Junta minutos
+
+| Pin | Conecta con | Pin | Conecta con |
+|---|---|---|---|
+| 1 | ← N1 pin 2 | 14 | +5 V |
+| 2 | ← N1 pin 4 | 13 | ← N1 pin 12 |
+| 3 | → Y1 pin 9 | 12 | ← N1 pin 10 |
+| 4 | ← N1 pin 6 | 11 | → Y2 pin 1 |
+| 5 | ← N1 pin 8 | 10 | ← Y1 pin 6 |
+| 6 | → Y1 pin 10 | 9 | ← Y1 pin 3 |
+| 7 | GND | 8 | → Y3 pin 4 (minutos unidades iguales) |
+
+### Y2 · 74LS08 · Junta minutos y horas
+
+| Pin | Conecta con | Pin | Conecta con |
+|---|---|---|---|
+| 1 | ← Y1 pin 11 | 14 | +5 V |
+| 2 | ← N2 pin 2 | 13 | ← Y2 pin 8 |
+| 3 | → Y3 pin 5 (minutos decenas iguales) | 12 | ← Y2 pin 6 |
+| 4 | ← N2 pin 6 | 11 | → Y3 pin 9 (horas unidades iguales) |
+| 5 | ← N2 pin 8 | 10 | ← N2 pin 12 |
+| 6 | → Y2 pin 12 | 9 | ← N2 pin 10 |
+| 7 | GND | 8 | → Y2 pin 13 |
+
+### Y3 · 74LS08 · Junta todo → ALARMA
+
+| Pin | Conecta con | Pin | Conecta con |
+|---|---|---|---|
+| 1 | ← N2 pin 4 | 14 | +5 V |
+| 2 | ← N3 pin 2 | 13 | ← Y3 pin 8 |
+| 3 | → Y3 pin 10 (horas decenas iguales) | 12 | ← Y3 pin 6 |
+| 4 | ← Y1 pin 8 | 11 | ALARMA → 1k → base 2N2222 |
+| 5 | ← Y2 pin 3 | 10 | ← Y3 pin 3 |
+| 6 | → Y3 pin 12 (minutos iguales) | 9 | ← Y2 pin 11 |
+| 7 | GND | 8 | → Y3 pin 13 (horas iguales) |
+
+### Prueba rápida
+
+1. Pon la alarma igual a la hora del reloj: Y3 pin 11 debe marcar unos 3 a 5 V.
+2. Sube un minuto la alarma: Y3 pin 11 debe bajar a 0 V.
+3. Si no baja, mide la salida de cada NOT con la alarma igual al reloj: todas deben estar en 1. La que esté en 0 tiene un cable mal en su XOR.
