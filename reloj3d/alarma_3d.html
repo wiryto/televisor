@@ -315,7 +315,7 @@ hole.wrapS=hole.wrapT=T.RepeatWrapping;hole.repeat.set(80,64);
 const bside=M('#e4ddcd');
 [0,AX].forEach(bx=>mesh(new T.BoxGeometry(80,1,64),[bside,bside,M('#fff',{map:hole}),bside,bside,bside],bx,-0.5,6,false));
 RAILS.forEach(r=>mesh(new T.BoxGeometry(78,0.04,0.16),M(r.p==='+'?'#d93a2f':'#2f6fd9'),r.bx,0.02,r.z,false));
-const flat=(text,x,z,wd,sz,col='#4a4f55')=>{const t=tex(512,128,(g,W,H)=>{g.fillStyle=col;g.font='700 '+sz+'px Barlow, sans-serif';g.textAlign='center';g.textBaseline='middle';text.split('\n').forEach((s,i,a)=>g.fillText(s,W/2,H/2+(i-(a.length-1)/2)*sz*1.1))});const m=new T.Mesh(new T.PlaneGeometry(wd,wd/4),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.renderOrder=3;m.rotation.x=-Math.PI/2;m.position.set(x,0.04,z);scene.add(m)};
+const flat=(text,x,z,wd,sz,col='#4a4f55')=>{const t=tex(512,128,(g,W,H)=>{g.fillStyle=col;g.font='700 '+sz+'px Barlow, sans-serif';const mw=Math.max(...text.split('\n').map(s=>g.measureText(s).width));if(mw>W*0.94){sz=Math.floor(sz*W*0.94/mw);g.font='700 '+sz+'px Barlow, sans-serif'}g.textAlign='center';g.textBaseline='middle';text.split('\n').forEach((s,i,a)=>g.fillText(s,W/2,H/2+(i-(a.length-1)/2)*sz*1.1))});const m=new T.Mesh(new T.PlaneGeometry(wd,wd/4),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.renderOrder=3;m.rotation.x=-Math.PI/2;m.position.set(x,0.04,z);scene.add(m)};
 const NM=['Horas\ndecenas','Horas\nunidades','Minutos\ndecenas','Minutos\nunidades','Segundos\ndecenas','Segundos\nunidades'];
 NM.forEach((s,i)=>flat(s,COL[i],-22,9,44));
 NM.slice(0,4).forEach((s,i)=>flat(s,ACOL[i],-22,9,44));
@@ -431,7 +431,7 @@ const LAYS=[['link','Enlaces con el reloj','#ffffff',1],['e1','Etapa 1 · progra
 LAYS.forEach(([k,name,col,def])=>{on[k]=!!def;const n=wires.filter(m=>m.userData.lay===k).length;const l=document.createElement('label');l.innerHTML='<input type="checkbox" '+(def?'checked':'')+' id="lay-'+k+'"><span class="sw" style="background:'+col+';outline:1px solid #999"></span>'+name+' <span class="n">'+n+'</span>';l.querySelector('input').onchange=ev=>{on[k]=ev.target.checked;applyVis()};layersEl.appendChild(l)});
 
 let sel=null;const box=new T.BoxHelper(undefined,'#ffd400');box.visible=false;scene.add(box);let tags=[];
-function applyVis(){wires.forEach(m=>{const hit=!sel||m.userData.ids.includes(sel);m.visible=on[m.userData.lay]||(sel&&hit);m.material.opacity=hit?1:0.1;m.material.depthWrite=hit})}
+function applyVis(){wires.forEach(m=>{const hit=!sel||m.userData.ids.includes(sel);m.visible=!!(on[m.userData.lay]||(sel&&hit));m.material.opacity=hit?1:0.1;m.material.depthWrite=hit})}
 function numTag(n,x,y,z){const t=tex(64,64,(g)=>{g.fillStyle='#ffd400';g.beginPath();g.arc(32,32,28,0,7);g.fill();g.fillStyle='#111';g.font='700 34px Barlow, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,32,34)});const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false}));s.position.set(x,y,z);s.scale.set(0.95,0.95,1);scene.add(s);tags.push(s)}
 function select(id){
  sel=id;tags.forEach(s=>{scene.remove(s);s.material.map.dispose()});tags=[];
